@@ -1,64 +1,29 @@
-// Contexte global : session utilisateur, réglages publics du restaurant, panier discret.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, setApiToken } from './api';
-import { secure } from './storage';
+// Session utilisateur, réglages publics du restaurant, panier discret.
+// Phase locale : la session vit dans le store partagé (`@/lib/data`), persistée sur l'appareil.
+import React, { createContext, useContext, useMemo, useState } from 'react';
+import { api, useCurrentUser, usePublicSettings } from './data';
 import type { MenuItem, PublicSettings, Role, User } from './types';
 
 // ── Session ───────────────────────────────────────────────
 
 type Auth = {
   user: User | null;
+  /** Toujours vrai : la racine attend l'hydratation du store avant d'afficher un écran. */
   ready: boolean;
   login: (identifier: string, password: string) => Promise<User>;
   register: (b: { name: string; phone?: string; email?: string; password: string }) => Promise<User>;
   logout: () => Promise<void>;
 };
 
-const AuthCtx = createContext<Auth | null>(null);
-const TOKEN_KEY = 'chakula.token';
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const t = await secure.get(TOKEN_KEY).catch(() => null);
-      if (t) {
-        setApiToken(t);
-        try { setUser(await api.me()); } catch { setApiToken(null); await secure.del(TOKEN_KEY).catch(() => {}); }
-      }
-      setReady(true);
-    })();
-  }, []);
-
-  const start = useCallback(async ({ token, user: u }: { token: string; user: User }) => {
-    setApiToken(token);
-    await secure.set(TOKEN_KEY, token);
-    setUser(u);
-    return u;
-  }, []);
-
-  const value = useMemo<Auth>(() => ({
+export function useAuth(): Auth {
+  const user = useCurrentUser();
+  return useMemo(() => ({
     user,
-    ready,
-    login: async (identifier, password) => start(await api.login(identifier, password)),
-    register: async (b) => start(await api.register(b)),
-    logout: async () => {
-      await api.logout().catch(() => {});
-      setApiToken(null);
-      await secure.del(TOKEN_KEY).catch(() => {});
-      setUser(null);
-    },
-  }), [user, ready, start]);
-
-  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
-}
-
-export function useAuth() {
-  const v = useContext(AuthCtx);
-  if (!v) throw new Error('useAuth hors AuthProvider');
-  return v;
+    ready: true,
+    login: async (identifier, password) => (await api.login(identifier, password)).user,
+    register: async (b) => (await api.register(b)).user,
+    logout: async () => { await api.logout(); },
+  }), [user]);
 }
 
 /** Route d'accueil selon le rôle. */
@@ -67,21 +32,11 @@ export const homeFor = (role: Role) =>
 
 // ── Restaurant (réglages publics) ─────────────────────────
 
-const FALLBACK: PublicSettings = {
-  restaurantId: 'chakula-main', restaurantName: 'Chakula', logoUrl: null, currency: '$', currencyCode: 'USD',
-  vatRate: 0.18, paymentMethods: { mobile_money: true, card: true, cash: true, other: true }, demoPayments: true,
-};
-
-const RestaurantCtx = createContext<{ settings: PublicSettings; reload: () => void }>({ settings: FALLBACK, reload: () => {} });
-
-export function RestaurantProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useState<PublicSettings>(FALLBACK);
-  const reload = useCallback(() => { api.publicSettings().then(setSettings).catch(() => {}); }, []);
-  useEffect(reload, [reload]);
-  return <RestaurantCtx.Provider value={{ settings, reload }}>{children}</RestaurantCtx.Provider>;
+/** Réglages publics, réactifs (une modification admin se voit partout). `reload` conservé pour compatibilité. */
+export function useRestaurant(): { settings: PublicSettings; reload: () => void } {
+  const { data } = usePublicSettings();
+  return useMemo(() => ({ settings: data!, reload: () => {} }), [data]);
 }
-
-export const useRestaurant = () => useContext(RestaurantCtx);
 
 // ── Panier discret ────────────────────────────────────────
 // Partagé par le menu client et la commande assistée serveur (deux instances : `scope`).

@@ -6,3 +6,4 @@ web-build/
 .env
 server/data/
 server/uploads/
+.claude/settings.local.json

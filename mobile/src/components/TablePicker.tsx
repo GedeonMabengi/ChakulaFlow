@@ -2,9 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { api } from '../lib/api';
+import { api, useTables } from '../lib/data';
 import { parseQr } from '../lib/qr';
-import type { DiningTable } from '../lib/types';
 import { Button, Loading, Notice, Sheet, T, tap } from '../ui';
 import { color, font, radius, space } from '../theme';
 import { QRScannerModal } from './QRScanner';
@@ -12,14 +11,10 @@ import { QRScannerModal } from './QRScanner';
 export function TablePicker({ value, onChange, allowScan = true }: {
   value: number | null; onChange: (n: number) => void; allowScan?: boolean;
 }) {
-  const [tables, setTables] = useState<DiningTable[] | null>(null);
+  const { data: tables } = useTables();
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    api.tables().then(setTables).catch((e) => setError(e.message));
-  }, []);
 
   const onScan = async (data: string) => {
     const qr = parseQr(data);

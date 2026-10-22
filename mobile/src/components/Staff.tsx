@@ -3,11 +3,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
-import { api } from '../lib/api';
+import { useNotificationFeed } from '../lib/data';
 import { ago } from '../lib/format';
 import { useAuth } from '../lib/session';
 import { local } from '../lib/storage';
-import { useQuery } from '../lib/useQuery';
 import type { AppNotification, NotificationType, Role } from '../lib/types';
 import { Empty, IconButton, IconName, Loading, Sheet, T } from '../ui';
 import { color, space } from '../theme';
@@ -30,7 +29,7 @@ const notifIcon: Record<NotificationType, IconName> = {
 };
 
 /**
- * Notifications du rôle courant, rafraîchies toutes les 5 s.
+ * Notifications du rôle courant, réactives (store partagé).
  * `onNew` est appelé avec les notifications arrivées depuis le dernier passage (son, toast…).
  */
 export function useNotifications(onNew?: (fresh: AppNotification[]) => void) {
@@ -43,7 +42,7 @@ export function useNotifications(onNew?: (fresh: AppNotification[]) => void) {
 
   useEffect(() => { local.get<string | null>(key, null).then(setSeenAt); }, [key]);
 
-  const q = useQuery(() => api.notifications(), [user?.id], { interval: 5000, enabled: !!user });
+  const q = useNotificationFeed();
 
   useEffect(() => {
     const list = q.data;
