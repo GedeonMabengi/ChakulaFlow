@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "ChakulaFlow",
+    "slug": "chakulaflow",
+    "scheme": "chakulaflow",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F7F4EF",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.chakulaflow",
+      "infoPlist": {
+        "NSCameraUsageDescription": "La caméra sert à scanner le QR de votre table ou d'une commande."
+      }
+    },
+    "android": {
+      "package": "app.chakulaflow",
+      "permissions": ["CAMERA"]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-audio",
+      ["expo-camera", { "cameraPermission": "La caméra sert à scanner le QR de votre table ou d'une commande." }],
+      ["expo-image-picker", { "photosPermission": "Choisir une photo pour un plat du menu." }]
+    ],
+    "experiments": { "typedRoutes": false },
+    "extra": {
+      "apiUrl": "http://localhost:4000"
+    }
+  }
+}

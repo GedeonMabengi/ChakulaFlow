@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(node --version)",
+      "PowerShell(npm --version)",
+      "PowerShell(python --version)",
+      "Bash(node \"C:/Users/JUSTAR~1/AppData/Local/Temp/claude/d--code-ChakulaFlow/9e9b2db7-000a-46c5-976b-cbc4b5b06fb5/scratchpad/bell.js\" \"D:/code/ChakulaFlow/mobile/assets/sounds/bell.wav\")"
+    ]
+  }
+}

@@ -1,0 +1,3003 @@
+Oui. À ce stade, le concept est suffisamment raffiné pour établir un **parcours utilisateur de référence**, en intégrant uniquement les éléments que tu as validés et les améliorations que nous avons retenues.
+
+# Parcours utilisateur final de l'application
+
+L'application est conçue pour résoudre un problème concret dans les restaurants : **réduire le temps d'attente lié à la prise de commande, faciliter le paiement et permettre au personnel de gérer efficacement les commandes et les stocks**.
+
+Le système fonctionne aussi bien pour les clients qui disposent d'un smartphone que pour ceux qui n'en ont pas.
+
+---
+
+# 1. Accueil / Menu
+
+Le client peut utiliser :
+
+- l'application mobile ;
+- la version web de l'application.
+
+**L'inscription n'est pas obligatoire pour commander.**
+
+L'application présente directement le **menu du restaurant**.
+
+### Barre de navigation
+
+Si le client n'est pas connecté :
+
+- **Connexion**
+- **Inscription**
+
+S'il est connecté :
+
+- **Mes commandes**
+- éventuellement son profil.
+
+Mais l'élément principal reste toujours le **menu**.
+
+---
+
+## Les cartes des plats
+
+Chaque plat est présenté sous forme de carte contenant notamment :
+
+- image du plat ;
+- nom ;
+- description ;
+- prix ;
+- catégorie ;
+- disponibilité ;
+- éventuellement temps de préparation ;
+- bouton favori ⭐ pour les utilisateurs connectés ;
+- contrôle de quantité ;
+- bouton **Ajouter**.
+
+Par exemple :
+
+```text
+┌─────────────────────────────┐
+│                             │
+│       IMAGE DU PLAT         │
+│                             │
+├─────────────────────────────┤
+│ Poulet braisé               │
+│ Poulet + accompagnement     │
+│                             │
+│ 10 $                        │
+│                             │
+│        −   2   +            │
+│                             │
+│          Ajouter            │
+└─────────────────────────────┘
+```
+
+Le client peut donc choisir directement la quantité depuis la carte.
+
+---
+
+# 2. Le panier existe, mais reste presque invisible
+
+Nous avons décidé de **ne pas présenter l'application comme un site e-commerce classique**.
+
+Il n'y a donc pas nécessairement un gros bouton :
+
+> 🛒 Panier
+
+qui prend une place importante dans l'interface.
+
+Techniquement, un panier temporaire existe afin de permettre au client de commander plusieurs plats en une seule fois.
+
+Par exemple :
+
+```text
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+```
+
+Mais l'utilisateur peut continuer à parcourir le menu normalement.
+
+Un indicateur discret peut apparaître :
+
+> **5 articles · 28 $ → Commander**
+
+Le client appuie alors sur **Commander** lorsqu'il a terminé sa sélection.
+
+---
+
+# 3. Préciser ma table
+
+C'est une étape importante du parcours.
+
+Puisque le client est **déjà assis dans le restaurant**, nous n'utiliserons pas l'expression :
+
+> « Choisir ma table »
+
+mais :
+
+> **« Préciser ma table »**
+
+Le but n'est pas de réserver ou de choisir une table.
+
+Le client indique simplement **où il est actuellement assis afin que le personnel sache où servir la commande**.
+
+Deux méthodes sont disponibles.
+
+### Méthode 1 — QR Code de la table
+
+Le client peut appuyer sur :
+
+> 📷 **Scanner le QR de la table**
+
+L'application détecte par exemple :
+
+> **Table 10**
+
+Le client confirme.
+
+### Méthode 2 — Numéro de table
+
+Pour les personnes qui :
+
+- n'ont pas de caméra ;
+- ne savent pas scanner un QR ;
+- préfèrent simplement indiquer le numéro.
+
+Elles peuvent sélectionner :
+
+> **Table 10**
+
+Les deux méthodes ont exactement le même objectif :
+
+```text
+QR de table
+     OU
+Numéro de table
+     ↓
+Table = 10
+```
+
+---
+
+# 4. Une table n'identifie pas le client
+
+C'est une règle importante du système.
+
+**La table représente uniquement le lieu de service.**
+
+Plusieurs clients peuvent donc être servis à la même table.
+
+Par exemple :
+
+```text
+TABLE 10
+│
+├── Commande #1051 → Client A
+├── Commande #1052 → Client B
+└── Commande #1053 → Client C
+```
+
+La relation correcte est donc :
+
+> **Commande → Table**
+
+et non :
+
+> Table → Client.
+
+L'identification de la commande est assurée par les informations propres à la commande et, lorsque nécessaire, par son **QR Code de commande**.
+
+---
+
+# 5. Confirmation de la commande
+
+Avant le paiement, le client voit un résumé de ce qu'il a choisi :
+
+```text
+Votre commande
+
+2 × Poulet braisé       20 $
+1 × Frites                4 $
+2 × Jus                   4 $
+
+Table : 10
+
+Sous-total               28 $
+TVA                       5,04 $
+────────────────────────────
+Total                    33,04 $
+
+[ Modifier ]
+
+[ Payer 33,04 $ ]
+```
+
+Il peut modifier ses quantités ou ses articles avant de confirmer.
+
+---
+
+# 6. Paiement
+
+Après confirmation, le client accède à la page de paiement.
+
+Le système utilise le prestataire de paiement configuré par le restaurant, par exemple **CinetPay**.
+
+Le client effectue son paiement.
+
+Le backend vérifie ensuite que le paiement a réellement été confirmé.
+
+Une fois le paiement validé :
+
+> **✓ Paiement confirmé**
+
+La commande devient officiellement active.
+
+---
+
+# 7. Création de la commande
+
+Le système génère un numéro unique :
+
+> **Commande #1054**
+
+Elle contient notamment :
+
+- client, s'il est connecté ;
+- articles ;
+- quantités ;
+- prix ;
+- TVA ;
+- montant total ;
+- table actuelle ;
+- statut ;
+- informations de paiement ;
+- date et heure ;
+- QR Code de commande.
+
+Exemple :
+
+```text
+Commande #1054
+
+Client : Jean
+Table : 10
+
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+
+Total : 33,04 $
+
+Paiement : Confirmé
+Statut : En préparation
+```
+
+---
+
+# 8. Facture téléchargeable
+
+Après le paiement, une facture est disponible.
+
+Elle contient :
+
+- numéro de facture ;
+- numéro de commande ;
+- date et heure ;
+- restaurant ;
+- articles ;
+- quantités ;
+- prix unitaires ;
+- sous-total ;
+- TVA ;
+- réductions éventuelles ;
+- total ;
+- moyen de paiement ;
+- référence de transaction.
+
+Le client peut :
+
+> **Télécharger la facture PDF**
+
+---
+
+# 9. QR Code de la commande
+
+Une fois la commande créée, le client reçoit un **QR Code unique associé à cette commande**.
+
+Il peut choisir de l'afficher en grand ou en plein écran.
+
+```text
+┌───────────────────────┐
+│                       │
+│       QR CODE         │
+│                       │
+│                       │
+└───────────────────────┘
+
+Commande #1054
+Table 10
+```
+
+Le QR de commande est différent du QR de table.
+
+### QR de table
+
+Il sert à dire :
+
+> **« Je suis à cette table. »**
+
+### QR de commande
+
+Il sert à dire :
+
+> **« Voici ma commande. »**
+
+Cette séparation est importante.
+
+---
+
+# 10. Suivi de la commande
+
+Le client peut suivre l'évolution de sa commande :
+
+```text
+✓ Paiement confirmé
+      ↓
+✓ Commande reçue
+      ↓
+🟠 En préparation
+      ↓
+🟢 Prête
+      ↓
+✓ Servie
+```
+
+Il n'a donc pas besoin d'appeler le serveur pour savoir où en est sa commande.
+
+---
+
+# 11. Changement de table
+
+Le client peut changer de table **même après avoir passé sa commande**, tant que la commande n'est pas définitivement servie.
+
+Exemple :
+
+> Il était à la table 10.
+
+Il décide de céder la place à une famille et s'installe à la table 15.
+
+Il utilise :
+
+> **Préciser ma table**
+
+et indique :
+
+> **Table 15**
+
+Il peut le faire :
+
+- en scannant le QR de la table 15 ;
+- ou en indiquant directement le numéro 15.
+
+Le système modifie alors :
+
+```text
+Commande #1054
+
+Ancienne table : 10
+Nouvelle table : 15
+```
+
+Le **QR de la commande ne change pas**.
+
+La commande reste la même.
+
+Le serveur est informé du changement afin de savoir où apporter le repas.
+
+---
+
+# 12. Plusieurs clients peuvent être à la même table
+
+Le changement de table ne crée donc aucun problème de propriété.
+
+Par exemple :
+
+```text
+Table 15
+
+Commande #1054
+Client A
+2 × Poulet
+
+Commande #1055
+Client B
+1 × Pizza
+
+Commande #1056
+Client C
+2 × Jus
+```
+
+Chaque commande reste indépendante.
+
+---
+
+# 13. Le serveur et le QR de commande
+
+Lorsque la commande est prête, le serveur apporte les plats.
+
+Pour éviter les erreurs, il peut scanner le **QR Code de commande** présenté par le client.
+
+Le système vérifie :
+
+- que le QR est valide ;
+- que la commande existe ;
+- que le paiement est confirmé ;
+- que la commande est prête ;
+- qu'elle n'a pas déjà été servie.
+
+Le serveur voit alors :
+
+```text
+Commande #1054
+
+Table actuelle : 15
+
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+
+✓ Paiement confirmé
+✓ Commande prête
+
+[ MARQUER COMME SERVIE ]
+```
+
+Après confirmation :
+
+> **✓ Commande servie**
+
+Le QR n'est plus utilisable pour effectuer une seconde validation de service.
+
+---
+
+# 14. Cas particulier : client sans smartphone
+
+L'application doit également fonctionner pour les clients qui n'ont **aucun smartphone** ou qui paient en espèces.
+
+Le serveur peut créer une commande depuis son propre terminal.
+
+Il choisit :
+
+> **Nouvelle commande**
+
+Puis saisit les articles :
+
+```text
+2 × Poulet braisé
+2 × Jus
+
+Table : 10
+```
+
+---
+
+# 15. Commande assistée par serveur
+
+Le serveur crée alors une commande exactement comme une commande classique.
+
+La différence est simplement que :
+
+> **le serveur saisit la commande au nom du client.**
+
+Le système conserve par exemple :
+
+```text
+Commande #1057
+
+Source : Commande assistée
+Saisie par : Serveur #03
+Client : Non enregistré
+Table : 10
+```
+
+---
+
+# 16. Paiement en espèces
+
+Le serveur choisit :
+
+> **Paiement : Espèces**
+
+Il indique éventuellement le montant reçu.
+
+Par exemple :
+
+```text
+Total : 28,32 $
+
+Montant reçu : 30 $
+
+Monnaie : 1,68 $
+```
+
+Puis :
+
+> **✓ Paiement reçu**
+
+La commande est alors enregistrée.
+
+---
+
+# 17. Le stock reste cohérent
+
+C'est une règle fondamentale du système.
+
+Une commande effectuée :
+
+- par le client ;
+- par un serveur ;
+- avec CinetPay ;
+- en espèces ;
+
+doit passer par **le même moteur de gestion des commandes et des stocks**.
+
+Ainsi :
+
+```text
+             COMMANDE
+                 │
+       ┌─────────┴─────────┐
+       │                   │
+   Client              Serveur
+       │                   │
+  Paiement en ligne     Cash
+       │                   │
+       └─────────┬─────────┘
+                 ↓
+          Même système
+                 ↓
+          Gestion du stock
+```
+
+Cela évite d'avoir un stock informatique différent de la réalité du restaurant.
+
+---
+
+# 18. Interface Cuisine
+
+Les commandes arrivent dans l'interface cuisine.
+
+Le cuisinier voit :
+
+```text
+Nouvelles commandes
+
+#1054 — Table 15
+2 × Poulet
+1 × Frites
+2 × Jus
+
+[ Commencer ]
+
+#1055 — Table 10
+1 × Pizza
+
+[ Commencer ]
+```
+
+Lorsqu'une commande est terminée :
+
+> **Commande prête**
+
+Elle passe automatiquement dans les commandes prêtes à servir.
+
+---
+
+# 19. Interface Serveur
+
+Le serveur possède une interface simplifiée :
+
+```text
+SERVEUR
+
+[ + Nouvelle commande ]
+
+Commandes
+├── Nouvelles
+├── En préparation
+├── Prêtes
+├── Servies
+└── Annulées
+
+[ 📷 Scanner une commande ]
+```
+
+Il peut donc :
+
+- créer une commande pour un client sans smartphone ;
+- consulter les commandes ;
+- scanner les QR de commande ;
+- voir les tables ;
+- suivre les commandes prêtes ;
+- confirmer le service.
+
+---
+
+# 20. Gestion des tables
+
+L'administrateur peut gérer les tables du restaurant.
+
+Chaque table possède :
+
+- un numéro ;
+- éventuellement un QR Code permanent ;
+- un état.
+
+Par exemple :
+
+```text
+Table 01 — Libre
+Table 02 — Occupée
+Table 03 — Commande en cours
+Table 04 — Commande prête
+Table 05 — Libre
+```
+
+Le QR de la table permet simplement de **préciser rapidement la position du client**.
+
+---
+
+# 21. Dashboard Administrateur
+
+L'administrateur dispose d'un véritable centre de contrôle, et pas seulement d'un ensemble de CRUD.
+
+Il retrouve notamment :
+
+### Dashboard
+
+- commandes du jour ;
+- chiffre d'affaires ;
+- commandes en attente ;
+- commandes en préparation ;
+- commandes prêtes ;
+- commandes servies ;
+- alertes de stock ;
+- produits les plus vendus.
+
+### Commandes
+
+- toutes ;
+- nouvelles ;
+- en préparation ;
+- prêtes ;
+- servies ;
+- annulées.
+
+### Menu
+
+- articles ;
+- catégories ;
+- promotions.
+
+### Stocks
+
+- stock actuel ;
+- mouvements ;
+- alertes ;
+- éventuellement matières premières et fournisseurs.
+
+### Utilisateurs
+
+- clients ;
+- serveurs ;
+- cuisiniers ;
+- administrateurs.
+
+### Paiements
+
+- transactions ;
+- paiements réussis ;
+- paiements en attente ;
+- paiements échoués ;
+- remboursements.
+
+### Factures
+
+- recherche ;
+- consultation ;
+- téléchargement.
+
+### Tables
+
+- liste des tables ;
+- état des tables ;
+- QR des tables.
+
+### Rapports
+
+- ventes ;
+- commandes ;
+- produits ;
+- stocks ;
+- performances ;
+- temps moyen de préparation et de service.
+
+### Paramètres
+
+- restaurant ;
+- TVA ;
+- devise ;
+- moyens de paiement ;
+- utilisateurs et permissions ;
+- notifications ;
+- paramètres généraux.
+
+---
+
+# 22. Le parcours global définitif
+
+Au final, le fonctionnement peut être résumé ainsi :
+
+```text
+                    CLIENT
+                      │
+                      ▼
+                  ACCUEIL
+                      │
+                      ▼
+                    MENU
+                      │
+             ┌────────┴────────┐
+             │                 │
+       Quantités +        Ajouter les
+       directement        différents plats
+       sur les cartes          │
+             └────────┬────────┘
+                      ▼
+              COMMANDE EN COURS
+                      │
+                      ▼
+              PRÉCISER MA TABLE
+                /             \
+       Scanner QR          Numéro
+          table             table
+                \             /
+                      ▼
+              CONFIRMATION
+                      │
+                      ▼
+                   PAIEMENT
+                      │
+                      ▼
+             PAIEMENT CONFIRMÉ
+                      │
+          ┌───────────┴───────────┐
+          ▼                       ▼
+     FACTURE PDF             QR COMMANDE
+                                  │
+                                  ▼
+                           CUISINE
+                                  │
+                                  ▼
+                           PRÊTE À SERVIR
+                                  │
+                                  ▼
+                              SERVEUR
+                                  │
+                           Scan QR commande
+                                  │
+                                  ▼
+                           COMMANDE SERVIE
+```
+
+Et parallèlement :
+
+```text
+CLIENT AVEC SMARTPHONE
+        │
+        └──────► commande autonome
+
+
+CLIENT SANS SMARTPHONE
+        │
+        └──────► serveur
+                    │
+                    ▼
+             commande assistée
+                    │
+                    ▼
+             paiement cash
+                    │
+                    ▼
+              même système
+                    │
+                    ▼
+             même gestion stock
+```
+
+### Le principe central de ton application
+
+**Le client garde une expérience extrêmement simple :**
+
+> **Je m'assois → je consulte le menu → je choisis mes quantités → j'ajoute mes plats → je précise ma table → je paie → je reçois ma facture et mon QR → je suis la préparation → le serveur scanne mon QR → je suis servi.**
+
+Et en parallèle, **le restaurant garde une traçabilité complète**, qu'il s'agisse d'une commande faite directement par le client ou d'une commande saisie par un serveur pour un client sans smartphone.
+
+
+
+
+l'application pourra peut-etre avoir environ 25 écrans**.
+
+### 👤 Côté client — 7 écrans
+
+1. **Accueil / Menu**
+2. **Connexion**
+3. **Inscription**
+4. **Confirmation de commande** — récapitulatif + table + total
+5. **Paiement**
+6. **Mes commandes**
+7. **Détails d'une commande** — facture, statut, QR, table, etc.
+
+> Le **QR en plein écran** est une modale, pas nécessairement un écran séparé.
+
+### 🍽️ Côté serveur — 5 écrans
+
+8. **Connexion serveur**
+9. **Dashboard serveur**
+10. **Nouvelle commande assistée**
+11. **Détails / gestion d'une commande**
+12. **Scanner QR / validation du service**
+
+### 👨‍🍳 Côté cuisine — 2 écrans
+
+13. **Dashboard cuisine**
+14. **Détails d'une commande / préparation**
+
+L'interface cuisine peut être extrêmement simple, car elle doit être utilisable rapidement sur une tablette ou un écran.
+
+### 👨‍💼 Administration — 11 écrans
+
+15. **Dashboard administrateur**
+16. **Liste des commandes**
+17. **Détails d'une commande**
+18. **Liste des articles**
+19. **Ajouter / modifier un article**
+20. **Catégories du menu**
+21. **Gestion des stocks**
+22. **Mouvements / historique des stocks**
+23. **Utilisateurs**
+24. **Tables du restaurant**
+25. **Paiements / transactions**
+26. **Factures**
+27. **Rapports & statistiques**
+28. **Paramètres**
+
+### Donc : **28 écrans principaux**
+
+Je corrigerais donc mon estimation précédente : avec **client + serveur + cuisine + administration**, on arrive plutôt à **28 écrans fonctionnels**.
+
+Mais il y a une nuance importante : **28 écrans ne signifie pas 28 pages complètement différentes à développer**. Certains peuvent partager les mêmes composants et même la même vue avec des permissions différentes.
+
+Par exemple, les détails d'une commande peuvent utiliser une base commune :
+
+```text
+CommandeDetails
+       │
+ ┌─────┼──────┐
+Client Serveur Admin
+```
+
+> **28 écrans fonctionnels principaux, auxquels s'ajoutent des modales, dialogues de confirmation, états vides, états de chargement et écrans d'erreur.**
+
+
+
+Bien sûr. Pour le **côté client**, je retiendrais les **7 écrans principaux** que nous avons définis. Je vais les décrire comme un cahier des charges fonctionnel, en respectant les décisions que nous avons déjà prises : **pas de panier visible comme dans un e-commerce, quantités directement sur les cartes, possibilité de préciser la table par numéro ou QR, changement de table, paiement, facture et QR de commande.**
+
+---
+
+# 👤 Écrans côté client
+
+## 1. Écran Accueil / Menu
+
+C'est l'écran principal de l'application. Le client arrive directement sur le **menu du restaurant**, sans être obligé de créer un compte.
+
+### Barre supérieure
+
+Si le client n'est pas connecté :
+
+- Logo / nom du restaurant
+- **Connexion**
+- **Inscription**
+
+Si le client est connecté :
+
+- Logo / nom du restaurant
+- **Mes commandes**
+- éventuellement profil
+
+### Contenu
+
+Le menu est organisé par catégories :
+
+> Entrées · Plats · Accompagnements · Boissons · Desserts · Menus...
+
+Chaque plat est présenté sous forme de carte.
+
+### Carte d'un plat
+
+Elle contient :
+
+- photo ;
+- nom du plat ;
+- description courte ;
+- prix ;
+- disponibilité ;
+- éventuellement temps de préparation ;
+- bouton ⭐ Favori si le client est connecté ;
+- sélecteur de quantité `− 1 +` ;
+- bouton **Ajouter**.
+
+Exemple :
+
+```text
+┌─────────────────────────────┐
+│        IMAGE DU PLAT        │
+├─────────────────────────────┤
+│ Poulet braisé           ♡   │
+│ Poulet + frites             │
+│                             │
+│ 10 $                        │
+│                             │
+│        −   2   +            │
+│                             │
+│          Ajouter            │
+└─────────────────────────────┘
+```
+
+### Panier discret
+
+Lorsqu'un client ajoute des articles, un petit élément flottant peut apparaître :
+
+> **5 articles · 28 $ → Commander**
+
+Il ne s'agit donc pas d'un écran panier classique.
+
+Le client peut continuer à parcourir le menu sans interruption.
+
+---
+
+# 2. Écran Connexion
+
+Cet écran permet à un client existant de se connecter.
+
+### Champs
+
+- Email / numéro de téléphone
+- Mot de passe
+
+### Actions
+
+- **Se connecter**
+- **Mot de passe oublié ?**
+- **Créer un compte**
+
+On peut également prévoir une connexion rapide si tu souhaites ultérieurement intégrer Google, Apple, etc.
+
+### Point important
+
+La connexion **n'est pas obligatoire pour commander**.
+
+Un client peut donc :
+
+> Ouvrir l'application → consulter le menu → commander → payer
+
+sans créer de compte.
+
+---
+
+# 3. Écran Inscription
+
+Cet écran permet au client de créer un compte.
+
+### Informations
+
+- Nom
+- Numéro de téléphone
+- Email
+- Mot de passe
+- Confirmation du mot de passe
+
+Selon les besoins du restaurant, certaines informations peuvent être facultatives.
+
+### Après inscription
+
+Le client est connecté et revient au menu.
+
+L'intérêt du compte est notamment de permettre :
+
+- **Mes commandes**
+- favoris ;
+- historique ;
+- éventuellement factures ;
+- informations personnelles.
+
+Un client non connecté peut donc commander, mais son historique personnel ne sera pas nécessairement disponible dans son compte.
+
+---
+
+# 4. Écran Confirmation / Création de commande
+
+Cet écran apparaît lorsque le client a terminé sa sélection et appuie sur :
+
+> **Commander**
+
+Il ne s'agit pas encore du paiement.
+
+L'objectif est de permettre au client de **vérifier sa commande et préciser sa table**.
+
+---
+
+## A. Récapitulatif des articles
+
+Exemple :
+
+```text
+Votre commande
+
+2 × Poulet braisé       20 $
+1 × Frites                4 $
+2 × Jus                   4 $
+```
+
+Le client peut encore :
+
+- augmenter une quantité ;
+- diminuer une quantité ;
+- supprimer un article.
+
+---
+
+## B. Préciser ma table
+
+Le système affiche :
+
+> ### 📍 Préciser ma table
+
+Deux possibilités :
+
+### 📷 Scanner le QR de la table
+
+Le client scanne le QR présent sur la table.
+
+Le système détecte :
+
+> **Table 10**
+
+### 🔢 Préciser par numéro
+
+Le client peut simplement sélectionner :
+
+> **Table 10**
+
+Cette deuxième méthode est importante pour les personnes qui :
+
+- n'ont pas de caméra ;
+- ne savent pas utiliser un QR Code ;
+- préfèrent simplement entrer le numéro.
+
+---
+
+## C. Table modifiable
+
+Si la commande est déjà associée à une table :
+
+> **Servir à : Table 10**
+
+avec :
+
+> **Modifier**
+
+Le client peut donc changer de table.
+
+Exemple :
+
+```text
+Table actuelle : 10
+
+[ Préciser ma table ]
+
+→ Table 15
+```
+
+La table n'identifie **jamais le client**.
+
+Elle indique uniquement :
+
+> **où la commande doit être servie.**
+
+Plusieurs clients peuvent donc avoir des commandes différentes à la même table.
+
+---
+
+## D. Total
+
+L'écran affiche :
+
+```text
+Sous-total             28 $
+TVA                     5,04 $
+────────────────────────────
+TOTAL                  33,04 $
+```
+
+Puis :
+
+> **Payer 33,04 $**
+
+---
+
+# 5. Écran Paiement
+
+Cet écran permet au client de payer sa commande.
+
+Il dépendra du prestataire de paiement utilisé par le restaurant.
+
+Par exemple :
+
+> CinetPay
+
+### Informations affichées
+
+```text
+Commande #1054
+
+Montant à payer
+33,04 $
+
+Méthode de paiement
+
+○ Mobile Money
+○ Carte
+○ ...
+```
+
+Puis le processus de paiement est lancé.
+
+### États possibles
+
+L'écran doit gérer plusieurs situations :
+
+**Paiement en cours**
+
+> ⏳ Vérification de votre paiement...
+
+**Paiement réussi**
+
+> ✓ Paiement confirmé
+
+**Paiement échoué**
+
+> ❌ Le paiement n'a pas abouti.
+
+**Paiement interrompu**
+
+> Le paiement a été annulé.
+
+Le backend doit confirmer le paiement avant de considérer la commande comme définitivement payée.
+
+---
+
+# 6. Écran Mes commandes
+
+Cet écran est accessible aux clients connectés.
+
+Il affiche l'historique de leurs commandes.
+
+Exemple :
+
+```text
+Mes commandes
+
+┌─────────────────────────────┐
+│ Commande #1054              │
+│ 26 août 2026 · 18:32        │
+│ Table 15                    │
+│                             │
+│ 2 × Poulet                  │
+│ 1 × Frites                  │
+│                             │
+│ 33,04 $                     │
+│ 🟢 Servie                   │
+│                             │
+│ [ Voir les détails ]        │
+└─────────────────────────────┘
+```
+
+Chaque commande possède son propre statut.
+
+### Filtres possibles
+
+- Toutes
+- En cours
+- Prêtes
+- Servies
+- Annulées
+
+Le client peut sélectionner une commande pour ouvrir ses détails.
+
+---
+
+# 7. Écran Détails d'une commande
+
+C'est l'écran le plus complet côté client.
+
+Il permet au client de retrouver **tout ce qui concerne une commande**.
+
+---
+
+## Informations générales
+
+```text
+Commande #1054
+
+26 août 2026
+18:32
+
+Table : 15
+
+Statut :
+🟢 Prête
+```
+
+---
+
+## Articles
+
+Chaque article peut afficher :
+
+- image ;
+- nom ;
+- quantité ;
+- prix unitaire ;
+- total.
+
+Exemple :
+
+```text
+[Image] Poulet braisé
+        2 × 10 $ = 20 $
+
+[Image] Frites
+        1 × 4 $ = 4 $
+
+[Image] Jus
+        2 × 2 $ = 4 $
+```
+
+---
+
+## Informations financières
+
+```text
+Sous-total        28 $
+TVA                5,04 $
+────────────────────────
+Total             33,04 $
+```
+
+Et :
+
+> Paiement : Confirmé
+
+> Méthode : Mobile Money
+
+> Transaction : XXXXX
+
+---
+
+# 8. Statut de la commande
+
+La page peut afficher une progression :
+
+```text
+✓ Paiement confirmé
+       │
+       ▼
+✓ Commande reçue
+       │
+       ▼
+✓ En préparation
+       │
+       ▼
+🟢 Commande prête
+       │
+       ▼
+○ Servie
+```
+
+Le statut se met à jour lorsque le restaurant fait évoluer la commande.
+
+---
+
+# 9. QR Code de commande
+
+La page contient un bouton très visible :
+
+> **Afficher le QR Code**
+
+En cliquant dessus, une **modale** s'ouvre.
+
+```text
+┌───────────────────────────────┐
+│                           ×   │
+│                               │
+│          QR CODE              │
+│                               │
+│                               │
+│        Commande #1054         │
+│        Table 15               │
+│                               │
+│     [ Plein écran ]           │
+└───────────────────────────────┘
+```
+
+Le client peut donc présenter son téléphone au serveur.
+
+Le serveur scanne ce **QR de commande** pour vérifier la commande avant de la marquer comme servie.
+
+### À retenir
+
+Le système possède donc deux QR différents :
+
+**QR de table**
+
+> Sert à **préciser la table**.
+
+**QR de commande**
+
+> Sert à **retrouver et valider la commande** lors du service.
+
+Ils ont des fonctions complètement différentes.
+
+---
+
+# 10. Facture
+
+Depuis les détails de la commande, le client peut accéder à sa facture.
+
+Bouton :
+
+> **Télécharger la facture**
+
+La facture contient :
+
+- restaurant ;
+- numéro de facture ;
+- numéro de commande ;
+- date ;
+- table ;
+- articles ;
+- quantités ;
+- prix ;
+- sous-total ;
+- TVA ;
+- réductions éventuelles ;
+- total ;
+- moyen de paiement ;
+- référence de transaction.
+
+La facture est téléchargeable en **PDF**.
+
+---
+
+# Résumé des 7 écrans client
+
+| # | Écran | Fonction principale |
+|---|---|---|
+| 1 | **Accueil / Menu** | Découvrir les plats et constituer la commande |
+| 2 | **Connexion** | Se connecter à son compte |
+| 3 | **Inscription** | Créer un compte |
+| 4 | **Confirmation de commande** | Vérifier les articles + préciser la table |
+| 5 | **Paiement** | Payer la commande |
+| 6 | **Mes commandes** | Consulter son historique |
+| 7 | **Détails d'une commande** | Voir commande, statut, facture, table et QR |
+
+### Et les éléments qui ne sont pas des écrans séparés
+
+Nous avons volontairement évité de gonfler artificiellement le nombre d'écrans :
+
+- **Panier** → intégré discrètement au menu ;
+- **QR de commande en grand** → modale ;
+- **sélection de la table** → intégrée à la confirmation de commande ;
+- **scanner QR de table** → fonctionnalité de l'écran « Préciser ma table » ;
+- **facture** → accessible depuis les détails de commande ;
+- **changement de table** → intégré à la commande.
+
+Cela donne une expérience client assez légère : **peu d'écrans, peu de clics, mais toutes les fonctionnalités nécessaires au fonctionnement réel du restaurant.**
+
+
+
+
+
+
+
+
+
+
+
+
+
+Oui. Pour le **côté serveur**, je garderais une interface beaucoup plus opérationnelle que celle de l'administrateur. Le serveur doit pouvoir agir rapidement, souvent debout, avec le moins de manipulations possible.
+
+Nous avions retenu **5 écrans principaux côté serveur**.
+
+# 👨‍🍽️ Écrans côté serveur
+
+## 1. Écran Connexion serveur
+
+Cet écran permet au serveur d'accéder à son espace de travail.
+
+### Contenu
+
+- Logo / nom du restaurant
+- Numéro de téléphone ou email / identifiant
+- Mot de passe
+- **Se connecter**
+- éventuellement « Mot de passe oublié »
+
+Une fois connecté, le serveur arrive directement sur son **dashboard opérationnel**.
+
+### Important
+
+Le serveur ne doit pas avoir accès aux fonctionnalités administratives comme :
+
+- gestion des utilisateurs ;
+- statistiques financières détaillées ;
+- configuration du restaurant ;
+- gestion des permissions ;
+- paramètres système.
+
+Ses permissions sont limitées à son travail.
+
+---
+
+# 2. Dashboard serveur
+
+C'est l'écran que le serveur utilise le plus.
+
+Il doit permettre de comprendre rapidement **ce qu'il doit faire maintenant**.
+
+Par exemple :
+
+```text id="5xjv7h"
+┌─────────────────────────────────────┐
+│ Bonjour, Jean                 🔔    │
+├─────────────────────────────────────┤
+│                                     │
+│       Commandes à servir : 5       │
+│                                     │
+│       [ 📷 Scanner une commande ]   │
+│                                     │
+├─────────────────────────────────────┤
+│ COMMANDES PRÊTES                   │
+│                                     │
+│ #1054   Table 15                    │
+│ 2 Poulets · 1 Frites                │
+│ Prête depuis 3 min                  │
+│                                     │
+│ #1055   Table 8                     │
+│ 1 Pizza · 2 Jus                     │
+│ Prête depuis 5 min                  │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+### Informations importantes
+
+Le serveur peut voir :
+
+- nombre de commandes prêtes ;
+- commandes à servir ;
+- tables concernées ;
+- temps depuis lequel une commande est prête ;
+- éventuellement nouvelles commandes nécessitant une intervention.
+
+### Actions principales
+
+**+ Nouvelle commande**
+
+Permet de créer une commande pour un client sans smartphone.
+
+**Scanner une commande**
+
+Ouvre le scanner QR du serveur.
+
+**Commandes**
+
+Permet d'accéder à la liste complète.
+
+---
+
+# 3. Écran Nouvelle commande assistée
+
+C'est l'écran destiné aux clients qui :
+
+- n'ont pas de smartphone ;
+- ne souhaitent pas utiliser l'application ;
+- souhaitent être assistés par le serveur ;
+- paient en espèces ou avec un autre moyen disponible au serveur.
+
+Le serveur devient alors l'interface du client.
+
+---
+
+## Étape 1 : sélectionner les articles
+
+Le serveur retrouve le même menu que le client.
+
+```text id="u6cn8g"
+Nouvelle commande
+
+Rechercher un plat...
+
+CATÉGORIES
+
+Plats
+Boissons
+Accompagnements
+Desserts
+
+Poulet braisé
+10 $
+[-] 2 [+]
+
+Frites
+4 $
+[-] 1 [+]
+
+Jus
+2 $
+[-] 2 +]
+```
+
+Il sélectionne les articles et leurs quantités.
+
+---
+
+## Étape 2 : préciser la table
+
+Le serveur doit également indiquer :
+
+> **Servir à : Table 10**
+
+Il peut :
+
+- sélectionner le numéro ;
+- éventuellement scanner le QR de la table.
+
+Dans le cas d'une commande assistée, le serveur est déjà physiquement dans le restaurant, donc la sélection du numéro sera probablement la méthode la plus rapide.
+
+---
+
+## Étape 3 : informations du client
+
+Le client n'a pas nécessairement de compte.
+
+Le système peut donc avoir :
+
+> **Client non enregistré**
+
+ou permettre au serveur d'ajouter facultativement :
+
+- nom ;
+- téléphone.
+
+Mais cela ne doit pas ralentir la création de la commande.
+
+---
+
+## Étape 4 : paiement
+
+Le serveur choisit :
+
+> **Espèces**
+
+ou une autre méthode disponible.
+
+Exemple :
+
+```text id="vlw18f"
+Sous-total       28 $
+TVA               5,04 $
+Total             33,04 $
+
+Mode de paiement :
+● Espèces
+○ Autre
+
+Montant reçu :
+30 $
+
+Monnaie :
+1,68 $
+
+[ CONFIRMER LE PAIEMENT ]
+```
+
+Après confirmation :
+
+> **✓ Commande créée**
+
+---
+
+# 4. Écran Gestion / Détails d'une commande
+
+Le serveur doit pouvoir consulter une commande et agir dessus.
+
+Exemple :
+
+```text id="m24r5k"
+Commande #1054
+
+Table : 15
+Client : Non enregistré
+
+Statut :
+🟢 Prête
+
+────────────────────
+
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+
+────────────────────
+
+Total : 33,04 $
+Paiement : Espèces ✓
+
+────────────────────
+
+[ MARQUER COMME SERVIE ]
+```
+
+---
+
+## Actions possibles
+
+Selon le statut de la commande, le serveur peut :
+
+### Modifier la table
+
+Par exemple :
+
+> Table 10 → Table 15
+
+C'est utile si le client change de place.
+
+---
+
+### Modifier la commande
+
+Le client peut dire :
+
+> « Ajoutez-moi encore un jus. »
+
+Le serveur peut ajouter :
+
+```text id="c2uvk4"
++ 1 × Jus
+```
+
+Le système recalcule automatiquement le total.
+
+---
+
+### Consulter le paiement
+
+Le serveur peut voir :
+
+> Paiement : Espèces  
+> Statut : Payé
+
+mais il ne devrait pas nécessairement avoir accès à toutes les informations financières sensibles réservées à l'administrateur.
+
+---
+
+### Marquer comme servie
+
+Une fois la commande remise au client :
+
+> **Commande servie**
+
+Le système enregistre :
+
+```text id="t7qprr"
+Commande #1054
+Table 15
+
+18:32 — Créée
+18:33 — Payée
+18:46 — Prête
+18:49 — Servie
+```
+
+---
+
+# 5. Écran Scanner QR / Validation du service
+
+C'est l'un des écrans les plus importants pour le serveur.
+
+Le serveur appuie sur :
+
+> **📷 Scanner une commande**
+
+L'application ouvre la caméra.
+
+```text id="v9dxk8"
+┌─────────────────────────┐
+│                         │
+│      SCANNER QR         │
+│                         │
+│    ┌───────────────┐    │
+│    │               │    │
+│    │               │    │
+│    │      QR       │    │
+│    │               │    │
+│    └───────────────┘    │
+│                         │
+│ Placez le QR dans       │
+│ le cadre                │
+└─────────────────────────┘
+```
+
+---
+
+## Après le scan
+
+Le système recherche la commande.
+
+Si tout est correct :
+
+```text id="6cxy8b"
+✓ QR VALIDE
+
+Commande #1054
+
+Table actuelle : 15
+
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+
+Paiement : ✓
+Préparation : ✓
+Statut : Prête
+
+[ MARQUER COMME SERVIE ]
+```
+
+Le serveur confirme.
+
+---
+
+# 6. Que se passe-t-il si le QR est invalide ?
+
+Il faut prévoir plusieurs cas.
+
+### QR inconnu
+
+> ❌ QR Code invalide
+
+### Commande non payée
+
+> ⚠ Cette commande n'est pas payée.
+
+### Commande déjà servie
+
+> ⚠ Cette commande a déjà été servie.
+
+### Commande encore en préparation
+
+> 🟠 Cette commande n'est pas encore prête.
+
+### QR correct mais restaurant différent
+
+> ❌ Cette commande n'appartient pas à ce restaurant.
+
+Cela évite beaucoup d'erreurs.
+
+---
+
+# 7. Une commande peut aussi être servie sans QR
+
+C'est important pour rester cohérent avec ton système inclusif.
+
+Le QR est un **outil de vérification**, pas une obligation absolue.
+
+Pour une commande créée par un serveur pour un client sans smartphone, il n'y a pas forcément de QR présenté par le client.
+
+Le serveur peut alors retrouver :
+
+> **Commande #1057 → Table 10**
+
+et la marquer comme servie directement selon les permissions prévues.
+
+On pourrait également demander une confirmation supplémentaire :
+
+> **Confirmer le service de la commande #1057 ?**
+
+---
+
+# 8. Gestion des changements de table
+
+Le serveur doit être informé lorsqu'un client change de table.
+
+Par exemple :
+
+```text id="3q40v1"
+🔔 CHANGEMENT DE TABLE
+
+Commande #1054
+
+Table 10 → Table 15
+
+Statut : En préparation
+
+[ Voir la commande ]
+```
+
+Cela est particulièrement important lorsque la commande est déjà en cuisine.
+
+Le serveur saura donc :
+
+> **Ne pas apporter la commande à la table 10.**
+
+---
+
+# 9. Notifications serveur
+
+Je rajouterais une zone de notifications, accessible depuis le dashboard.
+
+Exemples :
+
+> 🔔 Commande #1054 prête — Table 15
+
+> 🔔 Commande #1056 déplacée — Table 8 → Table 12
+
+> 🔔 Nouvelle commande assistée — Table 4
+
+> ⚠ Commande #1048 attend depuis 10 minutes
+
+Cela permet au serveur de travailler sans devoir actualiser constamment l'écran.
+
+---
+
+# 10. Les 5 écrans serveur
+
+| # | Écran | Fonction |
+|---|---|---|
+| 1 | **Connexion serveur** | Authentification |
+| 2 | **Dashboard serveur** | Vue opérationnelle des commandes |
+| 3 | **Nouvelle commande assistée** | Commander pour un client sans smartphone |
+| 4 | **Détails / gestion commande** | Consulter, modifier et servir une commande |
+| 5 | **Scanner QR** | Vérifier et valider une commande |
+
+### Éléments qui ne sont pas nécessairement des écrans séparés
+
+Comme pour le client :
+
+- confirmation de paiement → composant/modal ;
+- confirmation « marquer comme servie » → modal ;
+- changement de table → modal ou section de commande ;
+- notification → composant ;
+- sélection rapide d'une table → composant ;
+- résultat du scan → intégré au scanner/détails.
+
+---
+
+## Le principe de l'interface serveur
+
+Le serveur doit avoir **trois actions extrêmement accessibles** :
+
+> **➕ Créer une commande**
+
+> **📷 Scanner une commande**
+
+> **🍽️ Servir une commande**
+
+Tout le reste est secondaire.
+
+Et surtout, le serveur ne doit pas avoir à gérer manuellement le stock. **Il saisit la commande ; le système s'occupe automatiquement de l'impact sur le stock**, exactement comme pour une commande passée directement par le client. Cela garantit que les ventes en ligne et les ventes assistées restent dans une seule et même source de vérité.
+
+
+
+
+
+
+
+
+
+
+
+Oui. Pour la **cuisine**, je recommande de garder une interface encore plus simple que celle du serveur. Le cuisinier n'a pas besoin de voir les informations de paiement, les comptes clients ou les statistiques. Son objectif est essentiellement : **voir ce qui doit être préparé, préparer, puis signaler que c'est prêt**.
+
+Nous avons donc **2 écrans principaux côté cuisine**.
+
+# 👨‍🍳 1. Écran Dashboard Cuisine
+
+C'est l'écran principal utilisé par les cuisiniers.
+
+Il doit être conçu pour être consulté rapidement, idéalement sur une **tablette ou un écran placé dans la cuisine**.
+
+L'écran présente les commandes sous forme de cartes.
+
+### Exemple
+
+```text
+┌──────────────────────────────────────────────┐
+│ CUISINE                         🔔   21:34   │
+├──────────────────────────────────────────────┤
+│                                              │
+│  NOUVELLES       EN PRÉPARATION      PRÊTES  │
+│      4                 6                3    │
+│                                              │
+├──────────────────────────────────────────────┤
+│                                              │
+│  #1054                         TABLE 15       │
+│  Il y a 2 min                                │
+│                                              │
+│  2 × Poulet braisé                           │
+│  1 × Frites                                  │
+│  2 × Jus                                     │
+│                                              │
+│  [ COMMENCER LA PRÉPARATION ]                │
+│                                              │
+├──────────────────────────────────────────────┤
+│                                              │
+│  #1055                         TABLE 10       │
+│  Il y a 4 min                                │
+│                                              │
+│  1 × Pizza                                   │
+│  1 × Jus                                     │
+│                                              │
+│  [ COMMENCER LA PRÉPARATION ]                │
+└──────────────────────────────────────────────┘
+```
+
+---
+
+## Les commandes sont organisées par statut
+
+Le cuisinier doit immédiatement distinguer :
+
+### 🆕 Nouvelles
+
+Commandes qui viennent d'arriver et qui doivent être préparées.
+
+### 🟠 En préparation
+
+Commandes actuellement préparées par la cuisine.
+
+### 🟢 Prêtes
+
+Commandes terminées et prêtes à être récupérées par le serveur.
+
+---
+
+## Informations visibles sur chaque commande
+
+Une carte de commande doit afficher uniquement les informations utiles à la cuisine :
+
+- numéro de commande ;
+- numéro de table ;
+- heure de réception ;
+- temps écoulé ;
+- plats ;
+- quantités ;
+- éventuelles instructions particulières ;
+- statut.
+
+Par exemple :
+
+```text
+#1054
+TABLE 15
+Depuis 18:42
+
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+
+Note :
+"Poulet bien cuit"
+
+[ COMMENCER ]
+```
+
+La cuisine **n'a pas besoin de voir le nom du client**, son numéro de téléphone ou les informations de paiement.
+
+---
+
+# 2. Écran Détails / Préparation d'une commande
+
+Lorsqu'un cuisinier sélectionne une commande, il peut voir son détail de manière beaucoup plus lisible.
+
+```text
+COMMANDE #1054
+
+TABLE 15
+
+────────────────────
+
+2 × Poulet braisé
+
+1 × Frites
+
+2 × Jus
+
+────────────────────
+
+Note du client :
+Poulet bien cuit
+
+Temps écoulé :
+08 min
+
+[ COMMENCER LA PRÉPARATION ]
+```
+
+Une fois la préparation commencée :
+
+```text
+COMMANDE #1054
+
+TABLE 15
+
+🟠 EN PRÉPARATION
+
+────────────────────
+
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+
+────────────────────
+
+[ ✓ COMMANDE PRÊTE ]
+```
+
+Lorsque le cuisinier appuie sur **Commande prête**, le système change automatiquement le statut :
+
+```text
+EN PRÉPARATION
+      ↓
+PRÊTE
+```
+
+Et le serveur reçoit immédiatement une notification :
+
+> 🔔 **Commande #1054 prête — Table 15**
+
+---
+
+# 3. Le système doit gérer les temps
+
+C'est une fonctionnalité que je recommande fortement.
+
+Chaque commande doit afficher le temps écoulé depuis sa réception.
+
+Par exemple :
+
+```text
+#1054
+Table 15
+
+🟢 03 min
+```
+
+Puis :
+
+```text
+#1054
+Table 15
+
+🟠 12 min
+```
+
+Et si une commande dépasse un délai défini par le restaurant :
+
+```text
+#1054
+Table 15
+
+⚠ 25 min
+```
+
+Cela permet au responsable de détecter rapidement les retards.
+
+---
+
+# 4. La cuisine ne doit pas gérer le paiement
+
+C'est une séparation importante.
+
+Le cuisinier n'a pas besoin de savoir :
+
+```text
+Client : Jean Dupont
+Téléphone : ...
+Paiement : CinetPay
+Transaction : ...
+Montant : ...
+```
+
+Il doit simplement recevoir :
+
+```text
+Commande #1054
+Table 15
+
+2 × Poulet
+1 × Frites
+2 × Jus
+
+→ Préparer
+```
+
+Cela respecte également le principe du **moindre privilège** dans les permissions.
+
+---
+
+# 5. La cuisine reçoit les commandes de toutes les sources
+
+C'est important par rapport à ce que nous avons défini précédemment.
+
+Une commande peut venir :
+
+```text
+Client smartphone
+       │
+       ▼
+Commande en ligne
+       │
+       └──────┐
+              │
+Serveur ──────┤
+Commande      │
+assistée      ▼
+           SYSTÈME
+              │
+              ▼
+           CUISINE
+```
+
+Pour la cuisine, **peu importe l'origine de la commande**.
+
+Elle reçoit simplement :
+
+> **Commande #1054 — Table 15**
+
+et doit la préparer.
+
+---
+
+# 6. Gestion des ruptures / indisponibilités
+
+Il y a toutefois un cas important.
+
+Imaginons que le serveur crée une commande :
+
+> 2 × Poulet braisé
+
+mais que la cuisine constate qu'il n'y a plus suffisamment de poulet.
+
+Le cuisinier ne devrait pas simplement supprimer l'article.
+
+Il pourrait signaler :
+
+> ⚠ **Article indisponible**
+
+Le serveur reçoit alors :
+
+> **Commande #1054 : problème avec le Poulet braisé.**
+
+Le serveur peut contacter le client et proposer une alternative ou modifier la commande.
+
+Cela permet de garder une cohérence entre **stock réel, cuisine et commande**.
+
+---
+
+# 7. Une commande peut-elle être partiellement prête ?
+
+Je recommande de prévoir cette possibilité dans le modèle de données, même si l'interface initiale reste simple.
+
+Par exemple :
+
+```text
+Commande #1054
+
+✓ 2 × Poulet braisé
+✓ 1 × Frites
+🟠 2 × Jus
+```
+
+Mais je ne ferais pas forcément apparaître cette complexité dans la première version de l'interface.
+
+Pour le MVP, on peut avoir simplement :
+
+> **En préparation → Prête**
+
+Puis ajouter la préparation par article ultérieurement si nécessaire.
+
+---
+
+# 8. Notifications sonores
+
+Pour une cuisine, les notifications visuelles seules peuvent être insuffisantes.
+
+Lorsqu'une nouvelle commande arrive :
+
+> 🔔 **Nouvelle commande #1056**
+
+L'écran peut produire un petit signal sonore.
+
+Le cuisinier peut alors regarder l'écran.
+
+C'est particulièrement utile lorsque la tablette est éloignée du poste de travail.
+
+---
+
+# 9. État général de la cuisine
+
+Le dashboard pourrait également présenter en haut :
+
+```text
+Nouvelles       4
+En préparation  6
+Prêtes          3
+```
+
+Et éventuellement :
+
+```text
+Temps moyen de préparation : 14 min
+```
+
+Mais je réserverais les statistiques détaillées à l'administrateur.
+
+---
+
+# 10. Les 2 écrans côté cuisine
+
+| # | Écran | Fonction |
+|---|---|---|
+| 1 | **Dashboard Cuisine** | Voir les commandes nouvelles, en préparation et prêtes |
+| 2 | **Détails / Préparation d'une commande** | Consulter les articles et faire évoluer la commande jusqu'à « Prête » |
+
+### Éléments qui ne nécessitent pas forcément un écran séparé
+
+- notification de nouvelle commande ;
+- alerte de retard ;
+- confirmation « commande prête » ;
+- alerte d'indisponibilité ;
+- confirmation d'action.
+
+Ce sont plutôt des **notifications, modales ou composants de l'interface**.
+
+---
+
+## 🔄 Le flux complet côté cuisine
+
+```text
+                    NOUVELLE COMMANDE
+                           │
+                           ▼
+                    🆕 NOUVELLES
+                           │
+                    [ Commencer ]
+                           │
+                           ▼
+                   🟠 EN PRÉPARATION
+                           │
+                     Cuisine prépare
+                           │
+                  [ Commande prête ]
+                           │
+                           ▼
+                      🟢 PRÊTE
+                           │
+                           ▼
+                  Notification serveur
+                           │
+                           ▼
+                       SERVEUR
+                           │
+                           ▼
+                        CLIENT
+```
+
+Ainsi, les trois interfaces ont chacune une responsabilité très claire :
+
+**Client :** commander et suivre.
+
+**Serveur :** prendre les commandes assistées, gérer les tables, suivre et servir.
+
+**Cuisine :** préparer et signaler que c'est prêt.
+
+**Administrateur :** superviser l'ensemble, gérer le menu, les stocks, les utilisateurs, les tables, les paiements, les rapports et les paramètres.
+
+
+
+Oui. Maintenant que les rôles **client → serveur → cuisine** sont bien définis, le côté administration peut être conçu comme un véritable **centre de pilotage du restaurant**, plutôt qu'une simple collection de CRUD.
+
+Je retiens **14 écrans principaux côté administration**.
+
+# 👨‍💼 Écrans côté administration
+
+## 1. Dashboard administrateur
+
+C'est la page d'accueil de l'administrateur après connexion.
+
+Son objectif est de donner une **vue instantanée de l'état du restaurant**.
+
+### Indicateurs principaux
+
+```text
+┌────────────────┬────────────────┬────────────────┐
+│ CA aujourd'hui │ Commandes     │ En préparation │
+│    1 250 $     │      48       │       7        │
+└────────────────┴────────────────┴────────────────┘
+
+┌────────────────┬────────────────┬────────────────┐
+│ Servies        │ En attente     │ Stock faible   │
+│      35        │       6        │       4        │
+└────────────────┴────────────────┴────────────────┘
+```
+
+### Informations supplémentaires
+
+- chiffre d'affaires du jour ;
+- chiffre d'affaires de la semaine ;
+- nombre de commandes ;
+- commandes en attente ;
+- commandes en préparation ;
+- commandes prêtes ;
+- commandes servies ;
+- commandes annulées ;
+- produits en rupture ;
+- produits bientôt en rupture ;
+- temps moyen de préparation ;
+- meilleures ventes.
+
+### Actions rapides
+
+```text
+[ + Ajouter un article ]
+[ + Nouvelle commande ]
+[ Gestion du stock ]
+[ Voir les commandes ]
+```
+
+---
+
+# 2. Écran Liste des commandes
+
+C'est le centre de supervision de toutes les commandes.
+
+L'administrateur peut consulter :
+
+- commandes en cours ;
+- commandes préparées ;
+- commandes servies ;
+- commandes annulées ;
+- commandes payées ;
+- commandes non payées.
+
+### Exemple
+
+```text
+COMMANDES
+
+#1054 | Table 15 | 33,04 $ | Payée | Prête
+#1055 | Table 10 | 18,50 $ | Payée | Servie
+#1056 | Table 08 | 12,00 $ | Cash  | Préparation
+```
+
+### Filtres
+
+- date ;
+- statut ;
+- table ;
+- serveur ;
+- moyen de paiement ;
+- origine de la commande ;
+- client.
+
+### Recherche
+
+L'administrateur peut rechercher :
+
+> `#1054`
+
+ou un client, une table, etc.
+
+---
+
+# 3. Écran Détails d'une commande
+
+Il permet à l'administrateur d'avoir une **vue complète et historique** d'une commande.
+
+```text
+Commande #1054
+
+Client : Jean Dupont
+Table : 15
+Serveur : Paul
+
+Source : Client
+Paiement : CinetPay
+Statut : Servie
+
+────────────────────
+
+2 × Poulet braisé
+1 × Frites
+2 × Jus
+
+Sous-total : 28 $
+TVA : 5,04 $
+Total : 33,04 $
+```
+
+### Historique
+
+```text
+18:32  Commande créée
+18:33  Paiement confirmé
+18:35  Préparation commencée
+18:46  Commande prête
+18:49  Commande servie
+
+18:41  Table 10 → Table 15
+```
+
+L'administrateur peut ainsi comprendre exactement ce qui s'est passé.
+
+---
+
+# 4. Écran Liste des articles
+
+C'est la gestion du menu.
+
+L'administrateur voit tous les articles :
+
+```text
+ARTICLES
+
+Poulet braisé       10 $    Disponible
+Pizza Margherita    12 $    Disponible
+Frites               4 $    Disponible
+Jus                  2 $    Indisponible
+```
+
+### Actions
+
+Pour chaque article :
+
+- 👁 Voir ;
+- ✏ Modifier ;
+- 🗑 Supprimer ;
+- activer/désactiver ;
+- modifier la disponibilité.
+
+### Recherche et filtres
+
+- nom ;
+- catégorie ;
+- disponible / indisponible ;
+- stock faible.
+
+---
+
+# 5. Écran Ajouter / Modifier un article
+
+Cet écran permet de créer ou modifier un plat.
+
+### Informations
+
+```text
+Nom
+[ Poulet braisé ]
+
+Description
+[ Poulet grillé accompagné de... ]
+
+Prix
+[ 10.00 ]
+
+Catégorie
+[ Plats ▼ ]
+
+Image
+[ Télécharger ]
+
+Disponibilité
+[ ✓ Disponible ]
+```
+
+On peut également prévoir :
+
+- TVA applicable ;
+- prix promotionnel ;
+- ordre d'affichage ;
+- temps de préparation ;
+- quantité disponible ;
+- seuil d'alerte ;
+- ingrédients associés.
+
+### Important
+
+Je distinguerais :
+
+**Disponibilité commerciale**
+
+> Le restaurant accepte-t-il les commandes pour ce plat ?
+
+et :
+
+**Stock**
+
+> Combien d'unités sont réellement disponibles ?
+
+Ce sont deux concepts différents.
+
+---
+
+# 6. Écran Catégories du menu
+
+Permet de gérer les catégories :
+
+```text
+Plats
+Entrées
+Accompagnements
+Boissons
+Desserts
+Menus
+```
+
+L'administrateur peut :
+
+- ajouter ;
+- modifier ;
+- supprimer ;
+- réordonner.
+
+Il peut également déterminer l'ordre dans lequel les catégories apparaissent côté client.
+
+---
+
+# 7. Écran Gestion du stock
+
+C'est l'écran principal de supervision du stock.
+
+Exemple :
+
+```text
+STOCK
+
+Poulet braisé
+Disponible : 18
+Seuil minimum : 5
+🟢 Normal
+
+Pizza
+Disponible : 4
+Seuil minimum : 5
+🟠 Stock faible
+
+Jus
+Disponible : 0
+🔴 Rupture
+```
+
+### Actions
+
+- augmenter le stock ;
+- diminuer le stock ;
+- rendre disponible ;
+- rendre indisponible ;
+- consulter l'historique.
+
+---
+
+# 8. Écran Mouvements / Historique du stock
+
+C'est un écran très important pour la traçabilité.
+
+Il répond à la question :
+
+> **Pourquoi mon stock est-il passé de 30 à 18 ?**
+
+Exemple :
+
+```text
+HISTORIQUE STOCK
+
+18:42
+-2 Poulet
+Commande #1054
+
+18:30
++20 Poulet
+Réapprovisionnement
+
+17:15
+-3 Poulet
+Commande #1049
+
+16:00
+-1 Poulet
+Correction manuelle
+Admin : Paul
+```
+
+Chaque mouvement doit avoir :
+
+- date ;
+- article ;
+- quantité ;
+- type de mouvement ;
+- raison ;
+- utilisateur responsable ;
+- commande associée si applicable.
+
+Cela rend le stock **audit-able**.
+
+---
+
+# 9. Écran Utilisateurs
+
+L'administrateur peut gérer les différents utilisateurs du système.
+
+Les rôles peuvent notamment être :
+
+```text
+ADMIN
+SERVEUR
+CUISINE
+CLIENT
+```
+
+La liste peut afficher :
+
+```text
+Jean Dupont       CLIENT
+Paul Kabeya       SERVEUR
+Marie M.          CUISINE
+Admin             ADMIN
+```
+
+### Actions
+
+- créer ;
+- modifier ;
+- désactiver ;
+- supprimer ;
+- réinitialiser certains accès ;
+- attribuer un rôle.
+
+---
+
+# 10. Écran Tables
+
+Cet écran permet de gérer les tables physiques du restaurant.
+
+Exemple :
+
+```text
+TABLES
+
+Table 01    🟢 Libre
+Table 02    🟡 Occupée
+Table 03    🔵 Commande en cours
+Table 04    🟠 Commande prête
+Table 05    🟢 Libre
+```
+
+### Gestion
+
+L'administrateur peut :
+
+- ajouter une table ;
+- modifier son numéro ;
+- désactiver une table ;
+- supprimer une table ;
+- générer son QR Code ;
+- télécharger/imprimer le QR Code.
+
+---
+
+## QR des tables
+
+Chaque table possède son propre QR permanent.
+
+Par exemple :
+
+```text
+TABLE 10
+
+      [ QR ]
+
+Scanner ce code pour
+préciser votre table.
+```
+
+Le QR contient une référence permettant au système d'identifier la table.
+
+---
+
+# 11. Écran Paiements / Transactions
+
+Il permet de superviser les paiements.
+
+Exemple :
+
+```text
+TRANSACTIONS
+
+#TX9281
+Commande #1054
+33,04 $
+CinetPay
+✓ Réussi
+
+#TX9282
+Commande #1055
+18,50 $
+Cash
+✓ Reçu
+
+#TX9283
+Commande #1056
+12,00 $
+CinetPay
+✕ Échoué
+```
+
+### Filtres
+
+- date ;
+- moyen de paiement ;
+- statut ;
+- montant ;
+- commande.
+
+L'administrateur peut également consulter les détails d'une transaction.
+
+---
+
+# 12. Écran Factures
+
+Il permet de gérer et consulter les factures générées.
+
+```text
+FACTURES
+
+FAC-2026-1054
+Commande #1054
+33,04 $
+26/08/2026
+
+FAC-2026-1055
+Commande #1055
+18,50 $
+26/08/2026
+```
+
+### Actions
+
+- consulter ;
+- télécharger ;
+- rechercher ;
+- filtrer par période ;
+- éventuellement imprimer.
+
+---
+
+# 13. Écran Rapports & statistiques
+
+C'est l'écran permettant à l'administrateur d'analyser l'activité du restaurant.
+
+### Ventes
+
+```text
+CA
+
+Lun  ███████
+Mar  █████████
+Mer  ███████████
+Jeu  █████████
+Ven  █████████████
+```
+
+### Informations
+
+- CA journalier ;
+- CA hebdomadaire ;
+- CA mensuel ;
+- nombre de commandes ;
+- panier moyen ;
+- évolution des ventes.
+
+### Produits
+
+- plats les plus vendus ;
+- plats les moins vendus ;
+- catégories les plus populaires.
+
+### Opérations
+
+- temps moyen de préparation ;
+- temps moyen avant service ;
+- commandes annulées ;
+- commandes en retard.
+
+### Stock
+
+- consommation ;
+- pertes ;
+- ruptures ;
+- produits à forte rotation.
+
+---
+
+# 14. Écran Paramètres
+
+C'est l'écran de configuration générale du restaurant.
+
+### Restaurant
+
+- nom ;
+- logo ;
+- adresse ;
+- téléphone ;
+- email ;
+- horaires.
+
+### Finance
+
+- devise ;
+- TVA ;
+- règles fiscales.
+
+### Paiement
+
+- CinetPay ;
+- autres moyens de paiement ;
+- configuration des paiements.
+
+### Commandes
+
+- statuts ;
+- règles d'annulation ;
+- délais ;
+- règles de modification.
+
+### Notifications
+
+- notifications serveur ;
+- notifications cuisine ;
+- notifications client.
+
+### Utilisateurs et permissions
+
+L'administrateur peut définir ce que chaque rôle a le droit de faire.
+
+---
+
+# 🧭 Navigation administrative
+
+Je ne mettrais surtout pas les 14 écrans sous forme de 14 gros boutons sur la page d'accueil.
+
+Je ferais plutôt une **sidebar administrative** :
+
+```text
+┌─────────────────────────┐
+│ 🍽 RESTAURANT           │
+├─────────────────────────┤
+│                         │
+│ 🏠 Dashboard            │
+│                         │
+│ 📦 Commandes            │
+│                         │
+│ 🍽 Menu                 │
+│   ├ Articles            │
+│   └ Catégories          │
+│                         │
+│ 📊 Stocks               │
+│   └ Mouvements          │
+│                         │
+│ 🪑 Tables               │
+│                         │
+│ 👥 Utilisateurs         │
+│                         │
+│ 💳 Paiements            │
+│ 🧾 Factures             │
+│                         │
+│ 📈 Rapports             │
+│                         │
+│ ⚙ Paramètres            │
+│                         │
+└─────────────────────────┘
+```
+
+Cela donne une interface beaucoup plus professionnelle.
+
+---
+
+# Résumé des écrans administrateur
+
+| # | Écran | Fonction |
+|---|---|---|
+| 1 | **Dashboard** | Vue globale du restaurant |
+| 2 | **Commandes** | Superviser toutes les commandes |
+| 3 | **Détails commande** | Historique et détails complets |
+| 4 | **Articles** | CRUD du menu |
+| 5 | **Ajouter/Modifier article** | Création et édition d'un plat |
+| 6 | **Catégories** | Organisation du menu |
+| 7 | **Stocks** | Quantités et disponibilité |
+| 8 | **Mouvements stock** | Traçabilité du stock |
+| 9 | **Utilisateurs** | Gestion des comptes et rôles |
+| 10 | **Tables** | Gestion des tables et QR |
+| 11 | **Paiements** | Transactions |
+| 12 | **Factures** | Gestion des factures |
+| 13 | **Rapports & statistiques** | Analyse de l'activité |
+| 14 | **Paramètres** | Configuration générale |
+
+### Architecture fonctionnelle globale
+
+On a maintenant une séparation très claire :
+
+```text
+                    APPLICATION RESTAURANT
+                           │
+          ┌────────────────┼────────────────┐
+          │                │                │
+       CLIENT           SERVEUR          CUISINE
+          │                │                │
+       Commander       Assister         Préparer
+       Payer           Servir           Signaler
+       Suivre          Scanner
+          │                │                │
+          └────────────────┼────────────────┘
+                           │
+                           ▼
+                  ┌─────────────────┐
+                  │     BACKEND     │
+                  │                 │
+                  │ Commandes       │
+                  │ Paiements       │
+                  │ Stock           │
+                  │ Tables          │
+                  │ Factures        │
+                  └────────┬────────┘
+                           │
+                           ▼
+                    ADMINISTRATION
+                           │
+       ┌───────────────────┼────────────────────┐
+       │                   │                    │
+      Menu              Stocks             Commandes
+       │                   │                    │
+   Utilisateurs          Tables             Paiements
+       │                   │                    │
+   Rapports            Factures             Paramètres
+```
+
+Avec cette organisation, ton application n'est plus
+simplement un **« menu numérique avec paiement »**.
+Elle devient un véritable **système de gestion
+opérationnelle du restaurant**, où les commandes,
+le service, la cuisine, les paiements, les tables, les
+stocks et les statistiques sont reliés dans un même système.
