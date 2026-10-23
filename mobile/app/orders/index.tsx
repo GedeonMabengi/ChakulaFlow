@@ -1,16 +1,15 @@
 // Mes commandes : historique du client connecté (ou commandes passées sur cet appareil).
 import React, { useCallback, useState } from 'react';
-import { RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { OrderSummaryLine } from '@/components/OrderParts';
 import { type GuestOrder, listGuestOrders } from '@/components/client/guestOrders';
-import { api } from '@/lib/api';
+import { useMyOrders } from '@/lib/data';
 import { date, money, orderNo, time } from '@/lib/format';
 import { useAuth, useRestaurant } from '@/lib/session';
 import type { Order, OrderStatus } from '@/lib/types';
-import { useQuery } from '@/lib/useQuery';
-import { Button, Card, Chips, Empty, ErrorView, Header, Loading, Row, Screen, Section, StatusPill, T } from '@/ui';
+import { Button, Card, Chips, Empty, ErrorView, Header, Row, Screen, Section, StatusPill, T } from '@/ui';
 import { color, space } from '@/theme';
 
 type Filter = 'all' | 'active' | 'ready' | 'served' | 'cancelled';
@@ -26,16 +25,13 @@ const FILTERS: { key: Filter; label: string; match: (s: OrderStatus) => boolean 
 const when = (iso: string) => `${date(iso)} · ${time(iso)}`;
 
 export default function MyOrdersScreen() {
-  const { user, ready } = useAuth();
-  const q = useQuery(() => api.myOrders(), [user?.id], { interval: 10000, enabled: !!user });
+  const { user } = useAuth();
+  // Réactif ; erreur 401 ignorée tant que l'invité n'est pas connecté (branche ci-dessous).
+  const q = useMyOrders();
   const [filter, setFilter] = useState<Filter>('all');
   const [guest, setGuest] = useState<GuestOrder[]>([]);
 
   useFocusEffect(useCallback(() => { listGuestOrders().then(setGuest); }, []));
-
-  if (!ready) {
-    return <Screen><Header back title="Mes commandes" /><Loading /></Screen>;
-  }
 
   if (!user) {
     return (
@@ -82,8 +78,7 @@ export default function MyOrdersScreen() {
   });
 
   let content: React.ReactNode;
-  if (q.loading && !q.data) content = <Loading />;
-  else if (q.error && !q.data) content = <ErrorView message={q.error} onRetry={q.refresh} />;
+  if (q.error && !q.data) content = <ErrorView message={q.error} />;
   else if (orders.length === 0) {
     content = (
       <Empty
@@ -100,7 +95,7 @@ export default function MyOrdersScreen() {
   }
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={q.refresh} tintColor={color.ink} />}>
+    <Screen>
       <Header back eyebrow={user.name} title="Mes commandes" />
       <Chips options={options} value={filter} onChange={setFilter} style={{ marginBottom: space.xl }} />
       {content}

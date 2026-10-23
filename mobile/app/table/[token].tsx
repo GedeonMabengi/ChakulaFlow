@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { LAST_TABLE } from '@/components/client/guestOrders';
-import { api } from '@/lib/api';
+import { api } from '@/lib/data';
 import { local } from '@/lib/storage';
 import { Button, Empty, Loading, Screen, useToast } from '@/ui';
 

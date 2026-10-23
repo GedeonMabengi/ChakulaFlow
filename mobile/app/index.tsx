@@ -1,18 +1,18 @@
 // Accueil / Menu : écran d'entrée. Le panier reste discret (barre flottante).
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ResetSeedButton } from '@/components/ResetSeedButton';
 import { DishCard } from '@/components/client/DishCard';
-import { listGuestOrders } from '@/components/client/guestOrders';
-import { api } from '@/lib/api';
+import { type GuestOrder, listGuestOrders } from '@/components/client/guestOrders';
+import { api, useMenu, useOrderByCode } from '@/lib/data';
 import { money, orderNo, statusLabel } from '@/lib/format';
 import { homeFor, useAuth, useCart, useRestaurant } from '@/lib/session';
-import type { MenuItem, Order } from '@/lib/types';
-import { useQuery } from '@/lib/useQuery';
+import type { MenuItem } from '@/lib/types';
 import {
-  alertError, Button, Card, Chips, Empty, ErrorView, Field, IconButton, Loading, Row, Screen, Sheet, T, TextLink, tap, useToast,
+  alertError, Button, Card, Chips, Empty, ErrorView, Field, IconButton, Row, Screen, Sheet, T, TextLink, tap, useToast,
 } from '@/ui';
 import { color, radius, shadow, space } from '@/theme';
 
@@ -31,32 +31,25 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 export default function MenuScreen() {
   const { user, logout } = useAuth();
-  const { settings, reload: reloadSettings } = useRestaurant();
+  const { settings } = useRestaurant();
   const cart = useCart();
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const q = useQuery(() => api.menu(), [user?.id]);
+  const q = useMenu();
 
   const [filter, setFilter] = useState<Filter>('all');
   const [searching, setSearching] = useState(false);
   const [search, setSearch] = useState('');
   const [profile, setProfile] = useState(false);
-  const [active, setActive] = useState<Order | null>(null);
+  const [last, setLast] = useState<GuestOrder | null>(null);
   const [gridW, setGridW] = useState(0);
 
-  // Bandeau « Commande en cours » : la plus récente commande passée sur cet appareil.
-  const checkActive = useCallback(async () => {
-    const [last] = await listGuestOrders();
-    if (!last || Date.now() - new Date(last.createdAt).getTime() > ACTIVE_FOR_MS) { setActive(null); return; }
-    try {
-      const o = await api.orderByCode(last.code);
-      setActive(o.status === 'served' || o.status === 'cancelled' ? null : o);
-    } catch {
-      setActive(null);
-    }
-  }, []);
-  useFocusEffect(useCallback(() => { checkActive(); }, [checkActive]));
+  // Bandeau « Commande en cours » : la plus récente commande passée sur cet appareil, suivie en direct.
+  useFocusEffect(useCallback(() => { listGuestOrders().then(([g]) => setLast(g ?? null)); }, []));
+  const lastOrder = useOrderByCode(last?.code ?? '').data;
+  const active = last && lastOrder && Date.now() - new Date(last.createdAt).getTime() <= ACTIVE_FOR_MS
+    && lastOrder.status !== 'served' && lastOrder.status !== 'cancelled' ? lastOrder : null;
 
   const data = q.data;
   const hasFav = !!user && !!data?.items.some((i) => i.favorite);
@@ -89,26 +82,12 @@ export default function MenuScreen() {
     toast(`${n} × ${item.name} ajouté`);
   };
 
-  const toggleFavorite = async (item: MenuItem) => {
-    const setFav = (v: boolean) =>
-      q.setData((d) => d && { ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, favorite: v } : i)) });
-    setFav(!item.favorite);
-    try {
-      const r = await api.toggleFavorite(item.id);
-      setFav(r.favorite);
-    } catch (e) {
-      setFav(!!item.favorite);
-      alertError(e);
-    }
-  };
-
-  const refresh = () => { q.refresh(); checkActive(); reloadSettings(); };
+  // Le store met le menu à jour seul (favori inclus).
+  const toggleFavorite = (item: MenuItem) => { api.toggleFavorite(item.id).catch(alertError); };
 
   let content: React.ReactNode;
-  if (q.loading && !data) {
-    content = <View style={{ paddingVertical: space.xxxl }}><Loading /></View>;
-  } else if (q.error && !data) {
-    content = <ErrorView message={q.error} onRetry={q.refresh} />;
+  if (q.error && !data) {
+    content = <ErrorView message={q.error} />;
   } else if (!data || data.items.length === 0) {
     content = <Empty icon="book-open" title="Le menu arrive bientôt" message="Revenez dans quelques instants." />;
   } else if (groups.length === 0) {
@@ -138,7 +117,7 @@ export default function MenuScreen() {
                   currency={settings.currency}
                   inCart={cart.quantityOf(item.id)}
                   onAdd={(n) => add(item, n)}
-                  onToggleFavorite={user ? () => { toggleFavorite(item); } : undefined}
+                  onToggleFavorite={user ? () => toggleFavorite(item) : undefined}
                 />
               ))}
             </View>
@@ -153,7 +132,6 @@ export default function MenuScreen() {
       <Screen
         wide
         contentStyle={{ maxWidth: MAX_WIDTH, paddingBottom: cart.count > 0 ? 120 : space.xxxl }}
-        refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={refresh} tintColor={color.ink} />}
       >
         {/* En-tête */}
         <View style={st.top}>
@@ -216,8 +194,9 @@ export default function MenuScreen() {
 
         {content}
 
-        <View style={{ alignItems: 'center', marginTop: space.xl }}>
+        <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl }}>
           <TextLink title="Espace personnel" color={color.muted} onPress={() => router.push('/staff/login')} />
+          <ResetSeedButton />
         </View>
       </Screen>
 

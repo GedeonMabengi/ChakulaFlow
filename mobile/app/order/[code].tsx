@@ -5,20 +5,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { OrderLines, OrderProgress, OrderQRModal, Totals } from '@/components/OrderParts';
 import { TableRow, TableSheet } from '@/components/TablePicker';
 import { LAST_TABLE } from '@/components/client/guestOrders';
-import { api } from '@/lib/api';
+import { api, useOrderByCode } from '@/lib/data';
 import { date, methodLabel, orderNo, time } from '@/lib/format';
 import { downloadInvoice } from '@/lib/invoice';
 import { local } from '@/lib/storage';
-import { useQuery } from '@/lib/useQuery';
 import {
-  alertError, Button, Card, ErrorView, Header, KeyValue, Loading, Notice, Screen, Section, StatusPill, T, useToast,
+  alertError, Button, Card, Empty, Header, KeyValue, Notice, Screen, Section, StatusPill, T, useToast,
 } from '@/ui';
 import { space } from '@/theme';
 
 export default function OrderScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const toast = useToast();
-  const q = useQuery(() => api.orderByCode(code), [code], { interval: 5000 });
+  // Réactif : le suivi avance dès que la cuisine ou le serveur font évoluer la commande.
+  const q = useOrderByCode(code ?? '');
   const [qrOpen, setQrOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -28,7 +28,12 @@ export default function OrderScreen() {
     return (
       <Screen>
         <Header back title="Commande" />
-        {q.error ? <ErrorView message={q.error} onRetry={q.refresh} /> : <Loading />}
+        <Empty
+          icon="search"
+          title={q.error ?? 'Commande introuvable.'}
+          message="Ce code ne correspond à aucune commande sur cet appareil."
+          action={<Button title="Voir le menu" full={false} onPress={() => router.replace('/')} />}
+        />
       </Screen>
     );
   }
@@ -38,7 +43,7 @@ export default function OrderScreen() {
 
   const changeTable = async (n: number) => {
     try {
-      q.setData(await api.changeTableByCode(o.code, n));
+      await api.changeTableByCode(o.code, n);
       local.set(LAST_TABLE, n).catch(() => {});
       toast('Table mise à jour — le serveur est informé');
     } catch (e) {

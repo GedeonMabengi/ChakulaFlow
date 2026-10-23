@@ -6,7 +6,7 @@ import { DishImage } from '@/components/DishImage';
 import { TableRow, TableSheet } from '@/components/TablePicker';
 import { Totals } from '@/components/OrderParts';
 import { LAST_TABLE, rememberOrder } from '@/components/client/guestOrders';
-import { api } from '@/lib/api';
+import { api } from '@/lib/data';
 import { money } from '@/lib/format';
 import { type CartEntry, totals, unitPrice, useCart, useRestaurant } from '@/lib/session';
 import { local } from '@/lib/storage';

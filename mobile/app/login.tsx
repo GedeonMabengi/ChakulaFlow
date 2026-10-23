@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { PasswordField } from '@/components/client/PasswordField';
-import { api } from '@/lib/api';
+import { api } from '@/lib/data';
 import { homeFor, useAuth } from '@/lib/session';
 import { Button, Card, Divider, Field, Header, Notice, Row, Screen, Sheet, T, TextLink, useToast } from '@/ui';
 import { color, space } from '@/theme';
