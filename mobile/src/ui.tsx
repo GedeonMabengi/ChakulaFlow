@@ -453,7 +453,7 @@ export function Empty({ icon = 'inbox', title, message, action }: { icon?: IconN
 export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <Empty
-      icon="wifi-off"
+      icon="alert-circle"
       title="Oups"
       message={message}
       action={onRetry ? <Button title="Réessayer" variant="secondary" full={false} onPress={onRetry} /> : undefined}

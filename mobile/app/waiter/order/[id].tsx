@@ -146,6 +146,7 @@ export default function WaiterOrder() {
         onClose={() => setTableOpen(false)}
         initial={o.tableNumber}
         title="Changer de table"
+        description="Le client a changé de place : la commande et son QR restent les mêmes."
         onConfirm={moveTo}
       />
       <AddItemsSheet order={o} visible={addOpen} onClose={() => setAddOpen(false)} />

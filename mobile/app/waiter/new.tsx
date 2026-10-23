@@ -167,6 +167,7 @@ export default function NewAssistedOrder() {
       onClose={() => setTableOpen(false)}
       initial={table}
       title="Servir à"
+      description="Table où apporter la commande."
       onConfirm={(n) => setTable(n)}
     />
   );

@@ -84,9 +84,12 @@ export function TablePicker({ value, onChange, allowScan = true }: {
 }
 
 /** Feuille « Préciser ma table » avec confirmation. */
-export function TableSheet({ visible, onClose, initial, onConfirm, title = 'Préciser ma table', allowScan = true }: {
+export function TableSheet({
+  visible, onClose, initial, onConfirm, title = 'Préciser ma table', allowScan = true,
+  description = "Indiquez où vous êtes assis pour que l'équipe sache où servir. La table n'identifie pas le client.",
+}: {
   visible: boolean; onClose: () => void; initial: number | null; onConfirm: (n: number) => Promise<void> | void;
-  title?: string; allowScan?: boolean;
+  title?: string; allowScan?: boolean; description?: string;
 }) {
   const [value, setValue] = useState<number | null>(initial);
   const [saving, setSaving] = useState(false);
@@ -111,9 +114,7 @@ export function TableSheet({ visible, onClose, initial, onConfirm, title = 'Pré
         />
       }
     >
-      <T variant="small" style={{ marginBottom: space.xl }}>
-        Indiquez où vous êtes assis pour que l'équipe sache où servir. La table n'identifie pas le client.
-      </T>
+      <T variant="small" style={{ marginBottom: space.xl }}>{description}</T>
       <TablePicker value={value} onChange={setValue} allowScan={allowScan} />
     </Sheet>
   );

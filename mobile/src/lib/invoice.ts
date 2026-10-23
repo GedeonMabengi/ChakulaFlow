@@ -57,11 +57,26 @@ export function invoiceHtml({ invoice, order, restaurant: r }: InvoiceDoc): stri
   </body></html>`;
 }
 
+/** Imprime un document HTML. Sur le web, expo-print imprime la page courante : on passe par une fenêtre dédiée. */
+export async function printHtml(html: string) {
+  if (Platform.OS === 'web') {
+    const w = window.open('', '_blank');
+    if (!w) throw new Error('Autorisez les fenêtres pop-up pour imprimer.');
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+    return;
+  }
+  await Print.printAsync({ html });
+}
+
 /** Web : boîte d'impression (« Enregistrer en PDF »). Mobile : PDF partagé / enregistré. */
 export async function downloadInvoice(doc: InvoiceDoc) {
   const html = invoiceHtml(doc);
   if (Platform.OS === 'web') {
-    await Print.printAsync({ html });
+    await printHtml(html);
     return;
   }
   const { uri } = await Print.printToFileAsync({ html });

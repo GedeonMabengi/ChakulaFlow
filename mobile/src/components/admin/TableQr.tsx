@@ -1,8 +1,7 @@
 // QR des tables : rendu hors écran en haute définition, conversion en image, impression (une ou toutes les tables).
 import React, { useEffect, useRef } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import * as Print from 'expo-print';
 import { tableQrPayload } from '@/lib/qr';
 import type { DiningTable } from '@/lib/types';
 
@@ -96,17 +95,4 @@ export function qrSheetsHtml(restaurant: string, images: QrImage[]): string {
   </style></head><body>${pages}</body></html>`;
 }
 
-/** Imprime un document HTML. Sur le web, expo-print imprime la page courante : on passe par une fenêtre dédiée. */
-export async function printHtml(html: string) {
-  if (Platform.OS === 'web') {
-    const w = window.open('', '_blank');
-    if (!w) throw new Error("Autorisez les fenêtres pop-up pour imprimer.");
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
-    return;
-  }
-  await Print.printAsync({ html });
-}
+export { printHtml } from '@/lib/invoice';

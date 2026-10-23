@@ -3,6 +3,7 @@
 // - `use*` : lectures réactives (Zustand), même forme de retour que l'ancien `useQuery`.
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import type { api as HttpApi } from './api';
 import type { ReportPeriod, Role, StockMovementType, PaymentMethod, PaymentStatus, User } from './types';
@@ -139,7 +140,11 @@ const userById = (id: number) => V.users(db()).find((u) => u.id === id) ?? fail(
 const tableById = (id: number) => V.adminTables(db()).find((t) => t.id === id) ?? fail(404, 'Table introuvable.');
 
 /** Debug : remet toutes les données de démo à zéro (les 4 rôles partagent la même base). */
-export const resetSeed = resetDb;
+export function resetSeed() {
+  resetDb();
+  // Mémoire invité (components/client/guestOrders) : ses codes n'existent plus après le reset.
+  AsyncStorage.multiRemove(['chakula.guestOrders', 'chakula.lastTable']).catch(() => {});
+}
 
 // ── Lectures réactives ────────────────────────────────────
 
