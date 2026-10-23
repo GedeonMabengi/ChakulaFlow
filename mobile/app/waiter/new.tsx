@@ -2,13 +2,12 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { api } from '@/lib/api';
+import { api, useMenu } from '@/lib/data';
 import { methodLabel, money } from '@/lib/format';
 import { totals, unitPrice, useCartState, useRestaurant } from '@/lib/session';
-import { useQuery } from '@/lib/useQuery';
 import type { Order } from '@/lib/types';
 import {
-  alertError, Button, Card, Divider, ErrorView, Field, Header, IconButton, Loading, Row, Screen, Section, T, tap, TextLink, useToast,
+  alertError, Button, Card, Divider, ErrorView, Field, Header, Row, Screen, Section, T, tap, TextLink, useToast,
 } from '@/ui';
 import { color, font, radius, space } from '@/theme';
 import { TableRow, TableSheet } from '@/components/TablePicker';
@@ -27,7 +26,7 @@ export default function NewAssistedOrder() {
   const { width } = useWindowDimensions();
   const wide = width >= WIDE;
   const cart = useCartState();
-  const menu = useQuery(() => api.menu());
+  const menu = useMenu();
 
   const [table, setTable] = useState<number | null>(null);
   const [tableOpen, setTableOpen] = useState(false);
@@ -52,7 +51,6 @@ export default function NewAssistedOrder() {
     setName(''); setPhone(''); setNote(''); setCustomerOpen(false);
     setReceived('');
     setDone(null);
-    menu.reload();
   };
 
   const submit = async () => {
@@ -72,7 +70,6 @@ export default function NewAssistedOrder() {
     } catch (e) {
       notify('error');
       alertError(e);
-      menu.reload(); // stock / disponibilités ont pu changer
     } finally {
       setSubmitting(false);
     }
@@ -92,10 +89,8 @@ export default function NewAssistedOrder() {
 
   const menuBlock = (
     <Section title="Articles">
-      {menu.loading && !menu.data ? <Loading label="Chargement du menu…" />
-        : menu.error && !menu.data ? <ErrorView message={menu.error} onRetry={menu.refresh} />
-        : menu.data ? <MenuPicker categories={menu.data.categories} items={menu.data.items} cart={cart} />
-        : null}
+      {menu.data ? <MenuPicker categories={menu.data.categories} items={menu.data.items} cart={cart} />
+        : <ErrorView message={menu.error ?? 'Menu indisponible.'} />}
     </Section>
   );
 

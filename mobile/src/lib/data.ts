@@ -13,6 +13,8 @@ import { AppError, DB, Draft, fail } from './store/schema';
 
 export { AppError as ApiError };
 export { useHydrated } from './store/db';
+/** Comptes de démo (connexion rapide sur l'écran personnel). */
+export { DEMO_ACCOUNTS } from './mock/seed';
 
 type Api = typeof HttpApi;
 

@@ -1,25 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { api } from '@/lib/api';
+import { api, useOrders } from '@/lib/data';
 import { ago, minutesSince, roleLabel, statusShort } from '@/lib/format';
 import { useAuth } from '@/lib/session';
-import { useQuery } from '@/lib/useQuery';
 import type { AppNotification, Order, OrderStatus } from '@/lib/types';
 import {
-  alertError, Button, Card, Chips, confirmAsync, Empty, ErrorView, IconButton, IconName, Loading, Pill, Row,
+  alertError, Button, Card, Chips, confirmAsync, Empty, ErrorView, IconButton, IconName, Pill, Row,
   Screen, Section, Sheet, StatusPill, T, useToast,
 } from '@/ui';
 import { color, font, radius, space } from '@/theme';
 import { NotificationsBell, useNow } from '@/components/Staff';
+import { ResetSeedButton } from '@/components/ResetSeedButton';
 import { OrderSummaryLine } from '@/components/OrderParts';
 import { notify } from '@/components/staff/feedback';
+import { recentTableChange } from '@/components/staff/waiterUtils';
 
 /** L'app n'a pas accès aux réglages admin : délai d'alerte par défaut (min). */
 const LATE_MINUTES = 10;
-/** Un changement de table reste signalé pendant ce délai (min). */
-const TABLE_CHANGE_WINDOW = 15;
 /** Historique affiché pour Servies / Annulées. */
 const HISTORY_LIMIT = 30;
 const WIDE = 900;
@@ -28,13 +27,6 @@ type ListKey = Exclude<OrderStatus, 'pending_payment'>;
 const LIST_KEYS: ListKey[] = ['received', 'preparing', 'ready', 'served', 'cancelled'];
 
 const stamp = (o: Order) => o.servedAt ?? o.cancelledAt ?? o.readyAt ?? o.createdAt;
-
-/** « Table 10 → 15 » si la table a changé il y a moins de 15 min. */
-function recentTableChange(o: Order, now: number): string | null {
-  const ev = [...o.events].reverse().find((e) => e.type === 'table_changed');
-  if (!ev || minutesSince(ev.at, now) >= TABLE_CHANGE_WINDOW) return null;
-  return ev.label.replace(/→\s*Table\s*/i, '→ ');
-}
 
 export default function WaiterDashboard() {
   const { user, logout } = useAuth();
@@ -46,7 +38,7 @@ export default function WaiterDashboard() {
   const [serving, setServing] = useState<number | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
 
-  const q = useQuery(() => api.orders(), [], { interval: 5000 });
+  const q = useOrders();
 
   const groups = useMemo(() => {
     const g: Record<ListKey, Order[]> = { received: [], preparing: [], ready: [], served: [], cancelled: [] };
@@ -66,7 +58,6 @@ export default function WaiterDashboard() {
     const n = relevant[0];
     toast(relevant.length > 1 ? `${n.message} (+${relevant.length - 1})` : n.message, n.type === 'item_issue' ? 'danger' : 'info');
     notify(n.type === 'item_issue' ? 'warning' : 'success');
-    q.reload();
   };
 
   const serve = async (o: Order) => {
@@ -77,7 +68,6 @@ export default function WaiterDashboard() {
       await api.serveOrder(o.id);
       notify('success');
       toast(`Commande #${o.number} servie`);
-      q.reload();
     } catch (e) {
       notify('error');
       alertError(e);
@@ -100,8 +90,7 @@ export default function WaiterDashboard() {
     </View>
   );
 
-  if (q.loading && !q.data) return <Screen scroll={false}>{header}<Loading label="Chargement des commandes…" /></Screen>;
-  if (q.error && !q.data) return <Screen scroll={false}>{header}<ErrorView message={q.error} onRetry={q.refresh} /></Screen>;
+  if (q.error && !q.data) return <Screen scroll={false}>{header}<ErrorView message={q.error} /></Screen>;
 
   const ready = groups.ready;
 
@@ -161,7 +150,6 @@ export default function WaiterDashboard() {
     <Screen
       wide={wide}
       contentStyle={wide ? { maxWidth: 1240 } : undefined}
-      refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={q.refresh} tintColor={color.ink} />}
     >
       {header}
       {wide ? (
@@ -172,6 +160,7 @@ export default function WaiterDashboard() {
       ) : (
         <>{hero}{readySection}{listSection}</>
       )}
+      <View style={{ alignItems: 'center', marginTop: space.lg }}><ResetSeedButton /></View>
 
       <Sheet visible={accountOpen} onClose={() => setAccountOpen(false)} title={user?.name ?? 'Mon compte'}>
         <T variant="small" style={{ marginBottom: space.xl }}>

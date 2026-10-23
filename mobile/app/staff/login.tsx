@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { Redirect, router } from 'expo-router';
-import { api } from '@/lib/api';
+import { api, DEMO_ACCOUNTS } from '@/lib/data';
+import { roleLabel } from '@/lib/format';
 import { homeFor, useAuth, useRestaurant } from '@/lib/session';
-import { Button, Field, Notice, Screen, Sheet, Spacer, T, TextLink } from '@/ui';
+import { Button, Field, Notice, Screen, Section, Sheet, Spacer, T, tap, TextLink } from '@/ui';
 import { color, space } from '@/theme';
 
 export default function StaffLogin() {
@@ -18,15 +20,17 @@ export default function StaffLogin() {
   // Déjà connecté avec un compte du personnel : direct vers son espace.
   if (ready && user && user.role !== 'client' && !busy) return <Redirect href={homeFor(user.role)} />;
 
-  const submit = async () => {
-    if (!identifier.trim() || !password) {
+  const submit = () => signIn(identifier.trim(), password);
+
+  const signIn = async (id: string, pw: string) => {
+    if (!id || !pw) {
       setError('Renseignez votre identifiant et votre mot de passe.');
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const u = await login(identifier.trim(), password);
+      const u = await login(id, pw);
       if (u.role === 'client') {
         await logout();
         setError("Ce compte n'a pas accès à l'espace personnel.");
@@ -77,6 +81,27 @@ export default function StaffLogin() {
         <TextLink title="Mot de passe oublié ?" onPress={() => setForgotOpen(true)} />
         <TextLink title="Menu client" icon="arrow-right" color={color.inkSoft} onPress={() => router.replace('/')} />
       </View>
+
+      <Section title="Comptes de démo" style={{ marginTop: space.xxl }}>
+        <T variant="caption" style={{ marginBottom: space.sm }}>Touchez un compte pour vous connecter directement.</T>
+        {DEMO_ACCOUNTS.filter((a) => a.role !== 'client').map((a) => (
+          <Pressable
+            key={a.email}
+            accessibilityRole="button"
+            accessibilityLabel={`Se connecter en tant que ${roleLabel[a.role]}`}
+            disabled={busy}
+            onPress={() => { tap(); setIdentifier(a.email); setPassword(a.password); signIn(a.email, a.password); }}
+            style={({ pressed }) => [
+              { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, borderTopWidth: 0.5, borderTopColor: color.line },
+              pressed && { opacity: 0.6 },
+            ]}
+          >
+            <T variant="bodyStrong" style={{ width: 72 }}>{roleLabel[a.role]}</T>
+            <T variant="small" style={{ flex: 1 }} numberOfLines={1}>{a.email}</T>
+            <Feather name="log-in" size={16} color={color.muted} />
+          </Pressable>
+        ))}
+      </Section>
 
       <ForgotSheet visible={forgotOpen} onClose={() => setForgotOpen(false)} initial={identifier} />
     </Screen>
