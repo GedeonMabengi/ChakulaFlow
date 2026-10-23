@@ -1,7 +1,7 @@
 // Stock : état (Normal / Faible / Rupture), libellés des mouvements, feuille d'ajustement.
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { api } from '@/lib/api';
+import { api } from '@/lib/data';
 import type { MenuItem, StockMovementType } from '@/lib/types';
 import { alertError, Button, Chips, Field, IconButton, KeyValue, Pill, RadioList, Row, Sheet, T, useToast } from '@/ui';
 import { color, space } from '@/theme';

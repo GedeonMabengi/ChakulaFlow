@@ -6,6 +6,7 @@ import { router, Stack, usePathname } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StaffGate } from '@/components/Staff';
 import { Avatar } from '@/components/admin/AdminPage';
+import { ResetSeedButton } from '@/components/ResetSeedButton';
 import { useAuth, useRestaurant } from '@/lib/session';
 import { IconButton, IconName, Sheet, T, tap } from '@/ui';
 import { color, font, radius, space } from '@/theme';
@@ -166,6 +167,9 @@ function Nav({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
             router.replace('/staff/login');
           }}
         />
+        <View style={{ marginTop: space.md }}>
+          <ResetSeedButton />
+        </View>
       </View>
     </View>
   );
