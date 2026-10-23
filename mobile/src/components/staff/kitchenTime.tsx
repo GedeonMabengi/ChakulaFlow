@@ -36,3 +36,20 @@ export function ElapsedBadge({ minutes, big = false }: { minutes: number; big?: 
     </View>
   );
 }
+
+/** Instruction du client, encadrée pour ne pas être manquée. */
+export function KitchenNote({ note, big = false }: { note: string; big?: boolean }) {
+  return (
+    <View
+      style={{
+        marginTop: space.lg, padding: big ? space.lg : space.md, backgroundColor: color.surfaceAlt,
+        borderRadius: radius.sm, borderWidth: 1, borderColor: color.lineStrong, borderLeftWidth: 4, borderLeftColor: color.accent,
+      }}
+    >
+      <T variant="label" style={{ marginBottom: space.xs }}>{big ? 'Note du client' : 'Note'}</T>
+      <T style={{ fontFamily: font.semibold, fontSize: big ? 24 : 17, lineHeight: big ? 32 : 24, color: color.ink }}>
+        « {note} »
+      </T>
+    </View>
+  );
+}
