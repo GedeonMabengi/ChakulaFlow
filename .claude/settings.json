@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(git rm -q --cached .claude/settings.local.json)"
+      "PowerShell(git rm -q --cached .claude/settings.local.json)",
+      "Bash(cd /d/code/ChakulaFlow/mobile/src/lib/store && grep -n \"export function \\\\\\(serveOrder\\\\|cancelOrder\\\\|addOrderItems\\\\|changeTable\\\\|createAssistedOrder\\\\\\)\" -A 28 engine.ts | head -170; grep -n \"class AppError\" -A 6 schema.ts; grep -n \"seed\\\\|USERS = \" ../mock/seed.ts | head -12)",
+      "Read(//d/code/mock/**)",
+      "Bash(python -)"
     ]
   }
 }
