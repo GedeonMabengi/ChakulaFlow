@@ -7,3 +7,6 @@ web-build/
 server/data/
 server/uploads/
 .claude/settings.local.json
+
+# Secrets OAuth Google
+client_secret*.json

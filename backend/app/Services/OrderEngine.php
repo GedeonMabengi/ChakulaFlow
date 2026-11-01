@@ -502,7 +502,7 @@ class OrderEngine
         try {
             $since = $since ? CarbonImmutable::parse($since)->utc() : null;
         } catch (\Throwable) {
-            abort(400, 'Date invalide.');
+            abort(400, 'Paramètre « since » invalide.');
         }
 
         return DB::table('app_notifications')
