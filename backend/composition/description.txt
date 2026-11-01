@@ -1,0 +1,117 @@
+Voici ce que doit faire **Chakula Flow**, expliqué comme si tu la vendais à un restaurateur qui n'y connaît rien en tech.
+
+---
+
+## 🎯 Le problème qu'elle résout
+
+Aujourd'hui, dans un restaurant :
+- Le client lève la main pour appeler le serveur
+- Le serveur prend la commande sur un carnet, parfois mal écrit
+- Le client attend sans savoir quand son plat sera prêt
+- Le cuisinier crie les numéros de table
+- L'addition se calcule à la main, avec des erreurs
+
+**Chakula Flow supprime tout ça.** Le client utilise son propre téléphone. Le serveur devient un livreur de plats, pas un preneur de notes.
+
+---
+
+## 👥 Les 3 personnes qui utilisent l'app
+
+### 1. Le Client (celui qui mange)
+Il arrive au restaurant, s'assoit à une table. Sur la table, il y a un **QR code**. Il scanne avec son téléphone.
+
+Ce qu'il peut faire :
+- **Voir le menu** à jour (prix, photos, disponibilité)
+- **Commander** directement depuis son téléphone (pas besoin d'appeler qui que ce soit)
+- **Voir le temps d'attente** de chaque plat avant de commander
+- **Être notifié** quand son plat est prêt (vibration + message à l'écran)
+- **Payer** par mobile money ou cash
+- **Recevoir la facture** par SMS/email
+- **Créer un compte** pour avoir un historique et des bonus fidélité
+
+### 2. Le Cuisinier (celui qui prépare)
+Il a un écran (tablette ou téléphone) dans la cuisine.
+
+Ce qu'il voit :
+- Une **liste des commandes** qui arrivent en temps réel, par table
+- Pour chaque plat, le **temps de préparation** estimé
+- Il peut **marquer un plat comme "prêt"** — le client est notifié instantanément
+- Il peut **ajuster le temps d'attente** si un plat prend plus longtemps que prévu (ex: "poulet braisé : 20 min → 35 min")
+
+### 3. Le Propriétaire / Gérant
+Il a un dashboard sur son ordinateur ou sa tablette.
+
+Ce qu'il peut faire :
+- **Créer/modifier le menu** (ajouter des plats, changer les prix, marquer un plat comme épuisé)
+- **Gérer les tables** (numéroter, activer/désactiver, générer les QR codes)
+- **Voir les ventes** en temps réel (combien d'argent entré aujourd'hui)
+- **Créer des bonus** (ex: "5ème commande = 10% de réduction", "Happy Hour 18h-20h")
+- **Générer les factures** mensuelles pour la comptabilité
+- **Gérer les comptes** des serveurs et cuisiniers
+
+---
+
+## 🔄 Le scénario principal (en salle)
+
+Voici exactement ce qui se passe, minute par minute :
+
+```
+1. Le client s'assoit à la table 4
+2. Il scanne le QR collé sur la table
+3. Le menu s'ouvre sur son téléphone
+4. Il choisit : 1 poulet braisé (20 min), 2 Coca
+5. Il valide → la commande apparaît DANS LA CUISINE
+6. Le cuisinier voit : "Table 4 — Poulet braisé — 20 min"
+7. Le client voit sur son écran : "En préparation... 20 min"
+8. Le cuisinier termine → clique "Prêt"
+9. Le client reçoit une notification : "Votre plat est prêt !"
+10. Le client mange
+11. Il clique "Demander l'addition" → facture générée
+12. Il paie par mobile money → reçoit la facture par SMS
+```
+
+---
+
+## 🏍️ Le scénario secondaire (livraison / à emporter)
+
+Même application, mais le client n'est pas dans le restaurant :
+
+```
+1. Le client ouvre l'app depuis chez lui
+2. Il choisit le restaurant
+3. Il commande pour livraison ou à emporter
+4. Le restaurant reçoit la commande comme d'habitude
+5. Le client suit l'état : "Reçue → En préparation → Prête → En route"
+6. Il paie en ligne
+```
+
+---
+
+## 📋 Résumé des fonctionnalités obligatoires
+
+| Pour qui | Fonctionnalité | Pourquoi |
+|----------|---------------|----------|
+| **Client** | Scan QR → Menu | Pas besoin d'app le serveur |
+| **Client** | Panier + Commande | Il choisit ce qu'il veut |
+| **Client** | Temps d'attente affiché | Il sait quand manger |
+| **Client** | Notification "Prêt" | Il se lève au bon moment |
+| **Client** | Paiement mobile | Pas de monnaie à calculer |
+| **Client** | Facture digitale | Pour ses comptes |
+| **Client** | Compte + Bonus | Fidélité, réductions |
+| **Cuisinier** | Dashboard commandes | Il voit tout en cuisine |
+| **Cuisinier** | Timer par plat | Gestion du temps réel |
+| **Cuisinier** | Bouton "Prêt" | Notifie le client |
+| **Propriétaire** | CRUD Menu | Gère ses plats/prix |
+| **Propriétaire** | Gestion tables/QR | Organise la salle |
+| **Propriétaire** | Rapports de vente | Comptabilité |
+| **Propriétaire** | Système de bonus | Attire les clients |
+
+---
+
+## 💡 En une seule phrase
+
+> **Chakula Flow permet à un client de commander, payer et être notifié depuis son téléphone, pendant que le cuisinier gère les commandes et les temps de préparation sur un écran dédié, sans que le serveur n'ait à écrire quoi que ce soit.**
+
+---
+
+Tu veux que je transforme ça en **cahier des charges** structuré (avec les priorités MVP vs Phase 2) pour que tu commences à coder sereinement ?

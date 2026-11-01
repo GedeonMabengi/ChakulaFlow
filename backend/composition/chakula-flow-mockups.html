@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chakula Flow — Maquettes Visuelles Complètes</title>
+<style>
+  :root {
+    --cf-primary: #EFFF00;
+    --cf-secondary: #39FF14;
+    --cf-accent: #FF006E;
+    --cf-info: #00F0FF;
+    --cf-dark: #0B0C0F;
+    --cf-light: #FAFAFA;
+    --cf-white: #FFFFFF;
+    --cf-gray: #E5E5E5;
+    --cf-gray-dark: #888888;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: var(--font);
+    background: #f0f0f0;
+    color: var(--cf-dark);
+    padding: 40px 20px;
+  }
+
+  /* Header doc */
+  .doc-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .doc-header h1 {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -2px;
+  }
+  .doc-header p {
+    font-weight: 600;
+    color: var(--cf-gray-dark);
+    margin-top: 8px;
+  }
+
+  /* Section title */
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 900;
+    margin: 48px 0 24px;
+    padding: 12px 20px;
+    background: var(--cf-dark);
+    color: var(--cf-primary);
+    border-radius: 12px;
+    display: inline-block;
+    border: 3px solid var(--cf-dark);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+  }
+
+  /* Device frames */
+  .devices-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .device-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .device-label {
+    font-weight: 800;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--cf-gray-dark);
+    text-align: center;
+  }
+
+  /* Phone frame */
+  .phone {
+    width: 280px;
+    height: 580px;
+    background: var(--cf-dark);
+    border-radius: 36px;
+    padding: 12px;
+    box-shadow: 8px 12px 0 rgba(0,0,0,0.25), 0 0 0 3px var(--cf-dark);
+    flex-shrink: 0;
+  }
+  .phone-inner {
+    width: 100%;
+    height: 100%;
+    background: var(--cf-light);
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .phone-notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 24px;
+    background: var(--cf-dark);
+    border-radius: 0 0 16px 16px;
+    z-index: 10;
+  }
+  .phone-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  /* Hide scrollbar */
+  .phone-content::-webkit-scrollbar { display: none; }
+
+  /* Tablet frame */
+  .tablet {
+    width: 480px;
+    height: 360px;
+    background: var(--cf-dark);
+    border-radius: 24px;
+    padding: 12px;
+    box-shadow: 8px 12px 0 rgba(0,0,0,0.25), 0 0 0 3px var(--cf-dark);
+  }
+  .tablet-inner {
+    width: 100%;
+    height: 100%;
+    background: var(--cf-light);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .tablet-content {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  /* Desktop frame */
+  .desktop {
+    width: 100%;
+    max-width: 720px;
+    height: 420px;
+    background: var(--cf-dark);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 8px 12px 0 rgba(0,0,0,0.25), 0 0 0 3px var(--cf-dark);
+  }
+  .desktop-inner {
+    width: 100%;
+    height: 100%;
+    background: var(--cf-white);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .desktop-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  /* UI Components */
+  .btn {
+    padding: 10px 16px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    border: 2px solid var(--cf-dark);
+    box-shadow: 3px 3px 0 var(--cf-dark);
+    text-align: center;
+    cursor: default;
+  }
+  .btn-primary { background: var(--cf-primary); }
+  .btn-secondary { background: var(--cf-secondary); }
+  .btn-accent { background: var(--cf-accent); color: #fff; }
+  .btn-dark { background: var(--cf-dark); color: #fff; }
+  .btn-ghost { background: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 0.7rem; }
+  .btn-lg { padding: 14px; font-size: 0.9rem; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.65rem;
+    border: 2px solid var(--cf-dark);
+    box-shadow: 2px 2px 0 var(--cf-dark);
+  }
+  .badge-yellow { background: var(--cf-primary); }
+  .badge-green { background: var(--cf-secondary); }
+  .badge-pink { background: var(--cf-accent); color: #fff; }
+  .badge-dark { background: var(--cf-dark); color: #fff; }
+
+  .card {
+    background: #fff;
+    border: 2px solid var(--cf-dark);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 3px 3px 0 var(--cf-dark);
+  }
+  .card-yellow { background: var(--cf-primary); }
+  .card-green { background: var(--cf-secondary); }
+  .card-pink { background: var(--cf-accent); color: #fff; }
+
+  .input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--cf-dark);
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    box-shadow: 2px 2px 0 var(--cf-dark);
+    background: #fff;
+  }
+
+  .plat-img {
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(135deg, var(--cf-primary), var(--cf-secondary));
+    border: 2px solid var(--cf-dark);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+
+  h4 { font-size: 0.9rem; font-weight: 900; margin-bottom: 4px; }
+  p.desc { font-size: 0.75rem; font-weight: 600; color: #666; line-height: 1.3; }
+  p.price { font-size: 0.9rem; font-weight: 900; color: var(--cf-accent); }
+  p.time { font-size: 0.7rem; font-weight: 700; color: #888; }
+
+  .timeline-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--cf-gray);
+  }
+  .timeline-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--cf-dark);
+    flex-shrink: 0;
+  }
+  .dot-yellow { background: var(--cf-primary); }
+  .dot-green { background: var(--cf-secondary); }
+  .dot-gray { background: var(--cf-gray); }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--cf-gray);
+    border: 1px solid var(--cf-dark);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--cf-primary);
+    width: 60%;
+  }
+
+  .notif-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(57,255,20,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 20;
+    border: 3px solid var(--cf-dark);
+  }
+
+  .nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #fff;
+    border-bottom: 2px solid var(--cf-dark);
+    font-weight: 900;
+    font-size: 0.8rem;
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .tab {
+    padding: 6px 12px;
+    border: 2px solid var(--cf-dark);
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.7rem;
+    background: #fff;
+    box-shadow: 2px 2px 0 var(--cf-dark);
+    white-space: nowrap;
+  }
+  .tab-active { background: var(--cf-primary); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .kpi-card {
+    border: 2px solid var(--cf-dark);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 3px 3px 0 var(--cf-dark);
+  }
+  .kpi-value {
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+  .kpi-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar {
+    width: 160px;
+    background: var(--cf-dark);
+    color: #fff;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sidebar-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+  .sidebar-item.active {
+    background: var(--cf-primary);
+    color: var(--cf-dark);
+    opacity: 1;
+    font-weight: 900;
+  }
+
+  .table-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    border-bottom: 1px dashed var(--cf-gray);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .qr-placeholder {
+    width: 80px;
+    height: 80px;
+    background: #fff;
+    border: 2px solid var(--cf-dark);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 900;
+    box-shadow: 2px 2px 0 var(--cf-dark);
+  }
+
+  .order-card-cook {
+    border: 2px solid var(--cf-dark);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    box-shadow: 3px 3px 0 var(--cf-dark);
+    background: #fff;
+  }
+  .order-card-cook.urgent {
+    border-color: var(--cf-accent);
+    box-shadow: 3px 3px 0 var(--cf-accent);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .text-center { text-align: center; }
+  .mt-1 { margin-top: 8px; }
+  .mt-2 { margin-top: 16px; }
+  .mb-1 { margin-bottom: 8px; }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-1 { gap: 8px; }
+  .gap-2 { gap: 12px; }
+  .w-full { width: 100%; }
+  .text-sm { font-size: 0.75rem; }
+  .text-xs { font-size: 0.65rem; }
+  .font-mono { font-family: monospace; }
+  .rounded { border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>🍲 Chakula Flow — Maquettes Visuelles</h1>
+  <p>Tous les écrans de l'application, en format mockup. Scroll pour explorer.</p>
+</div>
+
+<!-- ==================== CLIENT ==================== -->
+<div class="section-title">📱 Parcours Client (PWA / Mobile Web)</div>
+<div class="devices-grid">
+
+  <!-- Écran 1 : Landing QR -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 1 — Landing QR</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content" style="justify-content:center; align-items:center; text-align:center; gap:20px;">
+          <div style="width:80px; height:80px; background:var(--cf-primary); border:3px solid var(--cf-dark); border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:2.5rem; box-shadow:4px 4px 0 var(--cf-dark);">🍲</div>
+          <div>
+            <div style="font-weight:900; font-size:1.2rem;">Chakula <span style="color:var(--cf-accent)">Flow</span></div>
+            <div style="font-size:0.7rem; font-weight:700; color:#888; margin-top:4px;">COMMANDE DIGITALE</div>
+          </div>
+          <div class="btn btn-primary btn-lg" style="margin-top:12px;">📷 Scanner le menu</div>
+          <div style="font-size:0.7rem; font-weight:700; color:#888;">— ou —</div>
+          <div class="input" style="text-align:center;">Entrer le n° de table</div>
+          <div style="margin-top:auto; font-size:0.65rem; font-weight:700; color:#aaa;">
+            🍗 Restaurant Le Bougainvillier<br>Kinshasa, RDC
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 2 : Menu Principal -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 2 — Menu Principal</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content">
+          <div class="nav-header">
+            <span>🍲</span>
+            <span style="font-size:0.9rem;">Le Bougainvillier</span>
+            <span class="badge badge-green">Table 4</span>
+          </div>
+          <div class="tab-bar">
+            <div class="tab tab-active">🍽️ Entrées</div>
+            <div class="tab">🍗 Plats</div>
+            <div class="tab">🥤 Boissons</div>
+            <div class="tab">🍰 Desserts</div>
+          </div>
+          <div class="card">
+            <div class="plat-img">🥗</div>
+            <h4>Salade César</h4>
+            <p class="desc">Poulet grillé, parmesan, croûtons</p>
+            <div class="flex justify-between items-center">
+              <p class="price">8 500 CDF</p>
+              <span class="badge badge-yellow">⏱ 10 min</span>
+            </div>
+          </div>
+          <div class="card" style="opacity:0.5;">
+            <div class="plat-img" style="background:var(--cf-gray);">🍤</div>
+            <h4>Assiette de Crevettes</h4>
+            <p class="desc">Indisponible aujourd'hui</p>
+            <div class="flex justify-between items-center">
+              <p class="price" style="text-decoration:line-through;">12 000 CDF</p>
+              <span class="badge badge-dark">Épuisé</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="plat-img">🍗</div>
+            <h4>Poulet Braisé</h4>
+            <p class="desc">Mariné aux épices, frites, alloco</p>
+            <div class="flex justify-between items-center">
+              <p class="price">15 000 CDF</p>
+              <span class="badge badge-yellow">⏱ 20 min</span>
+            </div>
+          </div>
+          <div style="height:60px;"></div>
+        </div>
+        <div style="position:absolute; bottom:0; left:0; right:0; padding:12px; background:#fff; border-top:2px solid var(--cf-dark);">
+          <div class="btn btn-primary w-full">🛍️ Voir le panier (2)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 3 : Détail du Plat -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 3 — Détail du Plat</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content">
+          <div class="nav-header">
+            <span>←</span>
+            <span>Détail</span>
+            <span></span>
+          </div>
+          <div class="plat-img" style="height:140px; font-size:3rem;">🍗</div>
+          <h4 style="font-size:1.1rem;">Poulet Braisé</h4>
+          <p class="desc">Mariné aux épices locales, servi avec frites et alloco. Portion généreuse pour 1 personne.</p>
+          <div class="flex items-center gap-1 mt-1">
+            <p class="price" style="font-size:1.2rem;">15 000 CDF</p>
+            <span class="badge badge-yellow">⏱ 20 min</span>
+          </div>
+          <div class="mt-2">
+            <div style="font-weight:800; font-size:0.75rem; margin-bottom:6px;">QUANTITÉ</div>
+            <div class="flex items-center gap-1">
+              <div class="btn btn-ghost btn-sm">−</div>
+              <div style="font-weight:900; font-size:1rem; width:30px; text-align:center;">1</div>
+              <div class="btn btn-ghost btn-sm">+</div>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div style="font-weight:800; font-size:0.75rem; margin-bottom:6px;">NOTE POUR LA CUISINE</div>
+            <div class="input">Sans piment svp...</div>
+          </div>
+          <div class="mt-2" style="margin-top:auto;">
+            <div class="btn btn-primary btn-lg w-full">+ Ajouter au panier</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 4 : Panier -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 4 — Panier</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content">
+          <div class="nav-header">
+            <span>←</span>
+            <span>Mon Panier</span>
+            <span></span>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center">
+              <div>
+                <h4>Poulet Braisé</h4>
+                <p class="desc">Note: Sans piment</p>
+              </div>
+              <span style="color:var(--cf-accent); font-weight:900;">🗑️</span>
+            </div>
+            <div class="flex justify-between items-center mt-1">
+              <div class="flex items-center gap-1">
+                <div class="btn btn-ghost btn-sm">−</div>
+                <span style="font-weight:900;">1</span>
+                <div class="btn btn-ghost btn-sm">+</div>
+              </div>
+              <span style="font-weight:900; font-size:0.9rem;">15 000 CDF</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center">
+              <div>
+                <h4>Coca-Cola</h4>
+              </div>
+              <span style="color:var(--cf-accent); font-weight:900;">🗑️</span>
+            </div>
+            <div class="flex justify-between items-center mt-1">
+              <div class="flex items-center gap-1">
+                <div class="btn btn-ghost btn-sm">−</div>
+                <span style="font-weight:900;">2</span>
+                <div class="btn btn-ghost btn-sm">+</div>
+              </div>
+              <span style="font-weight:900; font-size:0.9rem;">4 000 CDF</span>
+            </div>
+          </div>
+          <div style="border-top:2px dashed var(--cf-dark); margin:12px 0; padding-top:12px;">
+            <div class="flex justify-between" style="font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+              <span>Sous-total</span><span>19 000 CDF</span>
+            </div>
+            <div class="flex justify-between" style="font-size:0.8rem; font-weight:700; margin-bottom:8px;">
+              <span>TVA 16%</span><span>3 040 CDF</span>
+            </div>
+            <div class="flex justify-between" style="font-size:1.1rem; font-weight:900; background:var(--cf-primary); padding:10px; border:2px solid var(--cf-dark); border-radius:8px; box-shadow:3px 3px 0 var(--cf-dark);">
+              <span>TOTAL</span><span>22 040 CDF</span>
+            </div>
+          </div>
+          <div class="mt-1">
+            <div style="font-weight:800; font-size:0.75rem; margin-bottom:6px;">MODE</div>
+            <div class="flex gap-1">
+              <div class="btn btn-primary btn-sm" style="flex:1;">🍽️ Sur place</div>
+              <div class="btn btn-ghost btn-sm" style="flex:1;">📦 À emporter</div>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div class="btn btn-secondary btn-lg w-full">✅ Commander</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 5 : Suivi de Commande -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 5 — Suivi Commande</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content">
+          <div class="nav-header">
+            <span></span>
+            <span style="font-size:0.85rem;">Commande #CMD-042</span>
+            <span class="badge badge-green">Table 4</span>
+          </div>
+          <div class="text-center mt-1">
+            <div style="font-size:2rem;">⏱️</div>
+            <div style="font-weight:900; font-size:1rem;">En préparation...</div>
+            <div style="font-size:0.75rem; font-weight:700; color:#888;">Temps restant estimé</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:40%;"></div>
+          </div>
+          <div class="text-center" style="font-weight:900; font-size:1.2rem;">12 min</div>
+          <div style="margin-top:12px;">
+            <div style="font-weight:800; font-size:0.75rem; margin-bottom:8px;">VOS PLATS</div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-yellow"></div>
+              <div>
+                <div style="font-weight:800; font-size:0.8rem;">Poulet Braisé</div>
+                <div style="font-size:0.7rem; font-weight:700; color:#888;">En préparation • 18 min restantes</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-green"></div>
+              <div>
+                <div style="font-weight:800; font-size:0.8rem;">Coca-Cola (×2)</div>
+                <div style="font-size:0.7rem; font-weight:700; color:var(--cf-secondary);">✅ Prêt !</div>
+              </div>
+            </div>
+            <div class="timeline-item" style="border-bottom:none;">
+              <div class="timeline-dot dot-gray"></div>
+              <div>
+                <div style="font-weight:800; font-size:0.8rem;">Alloco</div>
+                <div style="font-size:0.7rem; font-weight:700; color:#888;">En attente</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:auto;">
+            <div class="btn btn-ghost btn-sm w-full">📄 Demander l'addition</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 6 : Notification Plat Prêt -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 6 — Notification "Prêt"</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content" style="position:relative;">
+          <!-- Fond flouté du suivi -->
+          <div style="opacity:0.3; filter:blur(2px);">
+            <div class="nav-header"><span></span><span>Commande #CMD-042</span><span></span></div>
+            <div class="text-center mt-1"><div style="font-size:2rem;">⏱️</div></div>
+          </div>
+          <!-- Overlay notification -->
+          <div class="notif-overlay">
+            <div style="font-size:3rem;">🔔</div>
+            <div style="font-weight:900; font-size:1.2rem; text-align:center;">Votre Poulet Braisé<br>est PRÊT !</div>
+            <div style="font-weight:700; font-size:0.8rem;">Récupérez-le au comptoir</div>
+            <div class="btn btn-dark btn-lg" style="margin-top:8px;">J'ai compris 👍</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 7 : Paiement -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 7 — Paiement</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content">
+          <div class="nav-header">
+            <span>←</span>
+            <span>Paiement</span>
+            <span></span>
+          </div>
+          <div class="card mt-1">
+            <div style="font-weight:800; font-size:0.75rem; margin-bottom:8px; color:#888;">RÉCAPITULATIF</div>
+            <div class="flex justify-between" style="font-size:0.8rem; margin-bottom:4px;"><span>1× Poulet Braisé</span><span>15 000</span></div>
+            <div class="flex justify-between" style="font-size:0.8rem; margin-bottom:4px;"><span>2× Coca</span><span>4 000</span></div>
+            <div class="flex justify-between" style="font-size:0.8rem; margin-bottom:4px;"><span>1× Alloc</span><span>3 000</span></div>
+            <div style="border-top:1px dashed #ccc; margin:8px 0;"></div>
+            <div class="flex justify-between" style="font-size:0.8rem; font-weight:800;"><span>TVA 16%</span><span>3 520</span></div>
+            <div class="flex justify-between" style="font-size:1rem; font-weight:900; margin-top:6px; background:var(--cf-primary); padding:8px; border-radius:6px; border:2px solid var(--cf-dark);">
+              <span>TOTAL</span><span>25 520 CDF</span>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div style="font-weight:800; font-size:0.75rem; margin-bottom:8px;">MODE DE PAIEMENT</div>
+            <div class="card" style="margin-bottom:8px; border-color:var(--cf-dark);">
+              <div class="flex items-center gap-1">
+                <span style="font-size:1.2rem;">📱</span>
+                <div>
+                  <div style="font-weight:800; font-size:0.8rem;">Mobile Money</div>
+                  <div style="font-size:0.65rem; font-weight:700; color:#888;">MPesa • Airtel • Orange</div>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="opacity:0.6;">
+              <div class="flex items-center gap-1">
+                <span style="font-size:1.2rem;">💵</span>
+                <div>
+                  <div style="font-weight:800; font-size:0.8rem;">Espèces</div>
+                  <div style="font-size:0.65rem; font-weight:700; color:#888;">Payer au serveur</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div style="font-weight:800; font-size:0.75rem; margin-bottom:6px;">NUMÉRO DE TÉLÉPHONE</div>
+            <div class="input">+243 81 234 5678</div>
+          </div>
+          <div class="mt-2" style="margin-top:auto;">
+            <div class="btn btn-primary btn-lg w-full">💳 Valider le paiement</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 8 : Facture + Confirmation -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 8 — Facture & Confirmation</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content" style="justify-content:center; align-items:center; text-align:center; gap:16px;">
+          <div style="font-size:3rem;">✅</div>
+          <div style="font-weight:900; font-size:1.1rem;">Paiement confirmé !</div>
+          <div class="badge badge-green">25 520 CDF • MPesa</div>
+
+          <div class="card w-full" style="text-align:left; margin-top:8px;">
+            <div style="text-align:center; margin-bottom:8px;">
+              <div style="font-weight:900; font-size:0.9rem;">🍲 Le Bougainvillier</div>
+              <div style="font-size:0.65rem; font-weight:700; color:#888;">08 Mai 2026 • Table 4</div>
+            </div>
+            <div class="flex justify-between" style="font-size:0.75rem; margin-bottom:4px;"><span>1× Poulet Braisé</span><span>15 000</span></div>
+            <div class="flex justify-between" style="font-size:0.75rem; margin-bottom:4px;"><span>2× Coca</span><span>4 000</span></div>
+            <div class="flex justify-between" style="font-size:0.75rem; margin-bottom:4px;"><span>1× Alloc</span><span>3 000</span></div>
+            <div style="border-top:1px dashed #ccc; margin:6px 0;"></div>
+            <div class="flex justify-between" style="font-size:0.75rem; font-weight:800;"><span>TOTAL</span><span>25 520 CDF</span></div>
+          </div>
+
+          <div class="flex flex-col w-full gap-1">
+            <div class="btn btn-primary btn-sm w-full">⬇️ Télécharger le PDF</div>
+            <div class="btn btn-ghost btn-sm w-full">📩 Recevoir par SMS</div>
+            <div class="btn btn-ghost btn-sm w-full">📧 Recevoir par Email</div>
+          </div>
+
+          <div style="margin-top:8px; padding:10px; background:var(--cf-primary); border:2px solid var(--cf-dark); border-radius:10px; box-shadow:3px 3px 0 var(--cf-dark);">
+            <div style="font-weight:800; font-size:0.75rem;">🎁 Créez un compte</div>
+            <div style="font-size:0.7rem; font-weight:600;">5ème commande = 10% de réduction !</div>
+          </div>
+
+          <div class="btn btn-secondary btn-sm w-full" style="margin-top:auto;">🍽️ Nouvelle commande</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 9 : Création de Compte -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 9 — Créer un compte (opt.)</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"></div>
+        <div class="phone-content" style="justify-content:center; gap:16px;">
+          <div class="text-center">
+            <div style="font-size:2.5rem;">🍲</div>
+            <div style="font-weight:900; font-size:1.1rem; margin-top:8px;">Rejoignez Chakula Flow</div>
+            <div style="font-size:0.75rem; font-weight:700; color:#888;">Gardez votre historique et gagnez des bonus</div>
+          </div>
+          <div class="input">Jean Dupont</div>
+          <div class="input">+243 81 234 5678</div>
+          <div class="input">jean@email.cd</div>
+          <div class="input">••••••••</div>
+          <div class="btn btn-primary btn-lg w-full">S'inscrire</div>
+          <div class="btn btn-ghost btn-sm w-full">Plus tard</div>
+          <div style="margin-top:auto; font-size:0.65rem; font-weight:700; color:#aaa; text-align:center;">
+            En vous inscrivant, vous acceptez les CGU
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CUISINIER ==================== -->
+<div class="section-title">👨‍🍳 Dashboard Cuisinier (Tablette)</div>
+<div class="devices-grid" style="grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));">
+
+  <!-- Écran 10 : Dashboard Cuisine -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 10 — Dashboard Cuisine</div>
+    <div class="tablet">
+      <div class="tablet-inner">
+        <div class="nav-header" style="padding:12px 16px;">
+          <div class="flex items-center gap-1">
+            <span style="font-size:1rem;">🍲</span>
+            <span style="font-size:0.9rem;">Le Bougainvillier — Cuisine</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="badge badge-yellow">3 commandes actives</span>
+            <span style="font-size:0.8rem; font-weight:800;">14:32</span>
+          </div>
+        </div>
+        <div class="tablet-content">
+          <div class="tab-bar" style="margin-bottom:12px;">
+            <div class="tab tab-active">📋 Par Commande</div>
+            <div class="tab">🍗 Par Plat</div>
+            <div class="tab">📊 Aujourd'hui</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="order-card-cook">
+              <div class="flex justify-between items-center" style="margin-bottom:8px;">
+                <div class="flex items-center gap-1">
+                  <span style="font-family:monospace; font-weight:900; font-size:1rem;">CMD-042</span>
+                  <span class="badge badge-dark">Table 4</span>
+                </div>
+                <span style="font-size:0.75rem; font-weight:700; color:#888;">il y a 2 min</span>
+              </div>
+              <div style="font-size:0.85rem; font-weight:700; margin-bottom:4px;">1× Poulet Braisé</div>
+              <div style="font-size:0.75rem; font-weight:700; color:var(--cf-accent); margin-bottom:8px;">📝 Sans piment</div>
+              <div class="progress-bar" style="margin-bottom:8px;">
+                <div class="progress-fill" style="width:10%;"></div>
+              </div>
+              <div class="flex justify-between" style="font-size:0.75rem; font-weight:700; color:#888; margin-bottom:10px;">
+                <span>0 min / 20 min</span>
+                <span>⏱ Reste 20 min</span>
+              </div>
+              <div class="flex gap-1">
+                <div class="btn btn-primary btn-sm" style="flex:1;">⏳ En préparation</div>
+                <div class="btn btn-secondary btn-sm" style="flex:1;">✅ Prêt !</div>
+              </div>
+            </div>
+
+            <div class="order-card-cook" style="border-color:var(--cf-primary);">
+              <div class="flex justify-between items-center" style="margin-bottom:8px;">
+                <div class="flex items-center gap-1">
+                  <span style="font-family:monospace; font-weight:900; font-size:1rem;">CMD-038</span>
+                  <span class="badge badge-dark">Table 2</span>
+                </div>
+                <span style="font-size:0.75rem; font-weight:700; color:#888;">il y a 8 min</span>
+              </div>
+              <div style="font-size:0.85rem; font-weight:700; margin-bottom:4px;">2× Coca, 1× Alloc</div>
+              <div class="progress-bar" style="margin-bottom:8px;">
+                <div class="progress-fill" style="width:80%; background:var(--cf-secondary);"></div>
+              </div>
+              <div class="flex justify-between" style="font-size:0.75rem; font-weight:700; color:var(--cf-secondary); margin-bottom:10px;">
+                <span>16 min / 20 min</span>
+                <span>⏱ Reste 4 min</span>
+              </div>
+              <div class="flex gap-1">
+                <div class="btn btn-primary btn-sm" style="flex:1; opacity:0.5;">⏳ En préparation</div>
+                <div class="btn btn-secondary btn-sm" style="flex:1;">✅ Prêt !</div>
+              </div>
+            </div>
+
+            <div class="order-card-cook urgent">
+              <div class="flex justify-between items-center" style="margin-bottom:8px;">
+                <div class="flex items-center gap-1">
+                  <span style="font-family:monospace; font-weight:900; font-size:1rem;">CMD-035</span>
+                  <span class="badge badge-dark">Table 7</span>
+                </div>
+                <span style="font-size:0.75rem; font-weight:700; color:var(--cf-accent);">⚠️ RETARD</span>
+              </div>
+              <div style="font-size:0.85rem; font-weight:700; margin-bottom:4px;">1× Poisson Grillé</div>
+              <div class="progress-bar" style="margin-bottom:8px;">
+                <div class="progress-fill" style="width:100%; background:var(--cf-accent);"></div>
+              </div>
+              <div class="flex justify-between" style="font-size:0.75rem; font-weight:700; color:var(--cf-accent); margin-bottom:10px;">
+                <span>35 min / 30 min</span>
+                <span>⏱ +5 min de retard</span>
+              </div>
+              <div class="flex gap-1">
+                <div class="btn btn-primary btn-sm" style="flex:1; opacity:0.5;">⏳ En préparation</div>
+                <div class="btn btn-secondary btn-sm" style="flex:1;">✅ Prêt !</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 11 : Historique Cuisine -->
+  <div class="device-wrap">
+    <div class="device-label">Écran 11 — Historique Journée</div>
+    <div class="tablet">
+      <div class="tablet-inner">
+        <div class="nav-header" style="padding:12px 16px;">
+          <span>←</span>
+          <span style="font-size:0.9rem;">Historique — 08 Mai 2026</span>
+          <span></span>
+        </div>
+        <div class="tablet-content">
+          <div class="kpi-grid" style="margin-bottom:16px;">
+            <div class="kpi-card">
+              <div class="kpi-value">47</div>
+              <div class="kpi-label">Plats préparés</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">18 min</div>
+              <div class="kpi-label">Temps moyen</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">3</div>
+              <div class="kpi-label">Retards</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">2</div>
+              <div class="kpi-label">Annulations</div>
+            </div>
+          </div>
+          <div class="tab-bar" style="margin-bottom:12px;">
+            <div class="tab tab-active">Toutes</div>
+            <div class="tab">Prêtes</div>
+            <div class="tab">Servies</div>
+            <div class="tab">Annulées</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="table-row">
+              <span style="font-family:monospace; font-weight:800;">CMD-042</span>
+              <span>Table 4</span>
+              <span style="color:var(--cf-secondary); font-weight:800;">✅ Prête</span>
+              <span style="font-size:0.75rem; color:#888;">14:35</span>
+            </div>
+            <div class="table-row">
+              <span style="font-family:monospace; font-weight:800;">CMD-041</span>
+              <span>Table 1</span>
+              <span style="color:var(--cf-gray-dark); font-weight:800;">🍽️ Servie</span>
+              <span style="font-size:0.75rem; color:#888;">14:28</span>
+            </div>
+            <div class="table-row">
+              <span style="font-family:monospace; font-weight:800;">CMD-040</span>
+              <span>Table 6</span>
+              <span style="color:var(--cf-accent); font-weight:800;">❌ Annulée</span>
+              <span style="font-size:0.75rem; color:#888;">14:15</span>
+            </div>
+            <div class="table-row">
+              <span style="font-family:monospace; font-weight:800;">CMD-039</span>
+              <span>Table 3</span>
+              <span style="color:var(--cf-gray-dark); font-weight:800;">🍽️ Servie</span>
+              <span style="font-size:0.75rem; color:#888;">14:10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PROPRIÉTAIRE ==================== -->
+<div class="section-title">🧑‍💼 Dashboard Propriétaire (Desktop)</div>
+<div class="devices-grid" style="grid-template-columns: 1fr;">
+
+  <!-- Écran 12 : Dashboard Accueil -->
+  <div class="device-wrap" style="align-items:flex-start;">
+    <div class="device-label">Écran 12 — Dashboard Accueil</div>
+    <div class="desktop">
+      <div class="desktop-inner">
+        <div style="display:flex; height:100%;">
+          <div class="sidebar">
+            <div style="font-weight:900; font-size:0.85rem; margin-bottom:12px;">🍲 Chakula Flow</div>
+            <div class="sidebar-item active">📊 Dashboard</div>
+            <div class="sidebar-item">🍗 Menu</div>
+            <div class="sidebar-item">🪑 Tables</div>
+            <div class="sidebar-item">👥 Employés</div>
+            <div class="sidebar-item">📈 Ventes</div>
+            <div class="sidebar-item">⚙️ Paramètres</div>
+          </div>
+          <div class="desktop-content">
+            <div style="font-weight:900; font-size:1.2rem; margin-bottom:16px;">Bonjour, Patron 👋</div>
+            <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:20px;">
+              <div class="kpi-card" style="background:var(--cf-primary);">
+                <div class="kpi-value">485K</div>
+                <div class="kpi-label">CDF aujourd'hui</div>
+              </div>
+              <div class="kpi-card" style="background:var(--cf-secondary);">
+                <div class="kpi-value">23</div>
+                <div class="kpi-label">Commandes</div>
+              </div>
+              <div class="kpi-card" style="background:var(--cf-info);">
+                <div class="kpi-value">🍗</div>
+                <div class="kpi-label">Poulet Braisé #1</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-value">22 min</div>
+                <div class="kpi-label">Temps moyen</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:16px;">
+              <div style="flex:2; border:2px solid var(--cf-dark); border-radius:10px; padding:16px; box-shadow:3px 3px 0 var(--cf-dark); background:#fff;">
+                <div style="font-weight:800; font-size:0.85rem; margin-bottom:12px;">📈 Ventes des 7 derniers jours</div>
+                <div style="display:flex; align-items:flex-end; gap:6px; height:100px;">
+                  <div style="flex:1; background:var(--cf-primary); border:2px solid var(--cf-dark); height:40%; border-radius:4px 4px 0 0;"></div>
+                  <div style="flex:1; background:var(--cf-primary); border:2px solid var(--cf-dark); height:55%; border-radius:4px 4px 0 0;"></div>
+                  <div style="flex:1; background:var(--cf-primary); border:2px solid var(--cf-dark); height:45%; border-radius:4px 4px 0 0;"></div>
+                  <div style="flex:1; background:var(--cf-primary); border:2px solid var(--cf-dark); height:70%; border-radius:4px 4px 0 0;"></div>
+                  <div style="flex:1; background:var(--cf-primary); border:2px solid var(--cf-dark); height:60%; border-radius:4px 4px 0 0;"></div>
+                  <div style="flex:1; background:var(--cf-primary); border:2px solid var(--cf-dark); height:80%; border-radius:4px 4px 0 0;"></div>
+                  <div style="flex:1; background:var(--cf-secondary); border:2px solid var(--cf-dark); height:90%; border-radius:4px 4px 0 0;"></div>
+                </div>
+                <div style="display:flex; gap:6px; margin-top:4px;">
+                  <div style="flex:1; text-align:center; font-size:0.6rem; font-weight:700; color:#888;">Lun</div>
+                  <div style="flex:1; text-align:center; font-size:0.6rem; font-weight:700; color:#888;">Mar</div>
+                  <div style="flex:1; text-align:center; font-size:0.6rem; font-weight:700; color:#888;">Mer</div>
+                  <div style="flex:1; text-align:center; font-size:0.6rem; font-weight:700; color:#888;">Jeu</div>
+                  <div style="flex:1; text-align:center; font-size:0.6rem; font-weight:700; color:#888;">Ven</div>
+                  <div style="flex:1; text-align:center; font-size:0.6rem; font-weight:700; color:#888;">Sam</div>
+                  <div style="flex:1; text-align:center; font-size:0.6rem; font-weight:700; color:#888;">Dim</div>
+                </div>
+              </div>
+              <div style="flex:1; border:2px solid var(--cf-dark); border-radius:10px; padding:16px; box-shadow:3px 3px 0 var(--cf-dark); background:#fff;">
+                <div style="font-weight:800; font-size:0.85rem; margin-bottom:12px;">🔥 Commandes en cours</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div class="card" style="padding:8px;">
+                    <div style="font-weight:800; font-size:0.8rem;">CMD-042 <span style="font-weight:600; color:#888;">• Table 4</span></div>
+                    <div style="font-size:0.7rem; color:var(--cf-secondary); font-weight:700;">⏳ En préparation</div>
+                  </div>
+                  <div class="card" style="padding:8px;">
+                    <div style="font-weight:800; font-size:0.8rem;">CMD-041 <span style="font-weight:600; color:#888;">• Table 1</span></div>
+                    <div style="font-size:0.7rem; color:var(--cf-accent); font-weight:700;">🔔 Prête !</div>
+                  </div>
+                  <div class="card" style="padding:8px; opacity:0.6;">
+                    <div style="font-weight:800; font-size:0.8rem;">CMD-040 <span style="font-weight:600; color:#888;">• Table 6</span></div>
+                    <div style="font-size:0.7rem; color:#888; font-weight:700;">🍽️ Servie</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 13 : Gestion du Menu -->
+  <div class="device-wrap" style="align-items:flex-start;">
+    <div class="device-label">Écran 13 — Gestion du Menu</div>
+    <div class="desktop">
+      <div class="desktop-inner">
+        <div style="display:flex; height:100%;">
+          <div class="sidebar">
+            <div style="font-weight:900; font-size:0.85rem; margin-bottom:12px;">🍲 Chakula Flow</div>
+            <div class="sidebar-item">📊 Dashboard</div>
+            <div class="sidebar-item active">🍗 Menu</div>
+            <div class="sidebar-item">🪑 Tables</div>
+            <div class="sidebar-item">👥 Employés</div>
+            <div class="sidebar-item">📈 Ventes</div>
+            <div class="sidebar-item">⚙️ Paramètres</div>
+          </div>
+          <div class="desktop-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <div style="font-weight:900; font-size:1.1rem;">🍗 Gestion du Menu</div>
+              <div class="btn btn-primary btn-sm">+ Ajouter un plat</div>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:16px;">
+              <div class="tab tab-active">🍽️ Entrées (2)</div>
+              <div class="tab">🍗 Plats (5)</div>
+              <div class="tab">🥤 Boissons (4)</div>
+              <div class="tab">🍰 Desserts (3)</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="card" style="display:flex; align-items:center; gap:12px; padding:10px;">
+                <div style="width:50px; height:50px; background:linear-gradient(135deg, var(--cf-primary), var(--cf-secondary)); border:2px solid var(--cf-dark); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">🍗</div>
+                <div style="flex:1;">
+                  <div style="font-weight:800; font-size:0.9rem;">Poulet Braisé</div>
+                  <div style="font-size:0.75rem; font-weight:700; color:#888;">15 000 CDF • ⏱ 20 min</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="badge badge-green">Disponible</span>
+                  <span style="font-size:1rem; cursor:pointer;">✏️</span>
+                  <span style="font-size:1rem; cursor:pointer; color:var(--cf-accent);">🗑️</span>
+                </div>
+              </div>
+              <div class="card" style="display:flex; align-items:center; gap:12px; padding:10px; opacity:0.6;">
+                <div style="width:50px; height:50px; background:var(--cf-gray); border:2px solid var(--cf-dark); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">🍤</div>
+                <div style="flex:1;">
+                  <div style="font-weight:800; font-size:0.9rem;">Assiette de Crevettes</div>
+                  <div style="font-size:0.75rem; font-weight:700; color:#888;">12 000 CDF • ⏱ 15 min</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="badge badge-dark">Épuisé</span>
+                  <span style="font-size:1rem; cursor:pointer;">✏️</span>
+                  <span style="font-size:1rem; cursor:pointer; color:var(--cf-accent);">🗑️</span>
+                </div>
+              </div>
+              <div class="card" style="display:flex; align-items:center; gap:12px; padding:10px;">
+                <div style="width:50px; height:50px; background:linear-gradient(135deg, var(--cf-primary), var(--cf-secondary)); border:2px solid var(--cf-dark); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">🥗</div>
+                <div style="flex:1;">
+                  <div style="font-weight:800; font-size:0.9rem;">Salade César</div>
+                  <div style="font-size:0.75rem; font-weight:700; color:#888;">8 500 CDF • ⏱ 10 min</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="badge badge-green">Disponible</span>
+                  <span style="font-size:1rem; cursor:pointer;">✏️</span>
+                  <span style="font-size:1rem; cursor:pointer; color:var(--cf-accent);">🗑️</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 14 : Tables & QR -->
+  <div class="device-wrap" style="align-items:flex-start;">
+    <div class="device-label">Écran 14 — Tables & QR Codes</div>
+    <div class="desktop">
+      <div class="desktop-inner">
+        <div style="display:flex; height:100%;">
+          <div class="sidebar">
+            <div style="font-weight:900; font-size:0.85rem; margin-bottom:12px;">🍲 Chakula Flow</div>
+            <div class="sidebar-item">📊 Dashboard</div>
+            <div class="sidebar-item">🍗 Menu</div>
+            <div class="sidebar-item active">🪑 Tables</div>
+            <div class="sidebar-item">👥 Employés</div>
+            <div class="sidebar-item">📈 Ventes</div>
+            <div class="sidebar-item">⚙️ Paramètres</div>
+          </div>
+          <div class="desktop-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <div style="font-weight:900; font-size:1.1rem;">🪑 Tables & QR Codes</div>
+              <div class="btn btn-primary btn-sm">+ Nouvelle table</div>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px;">
+              <div class="card" style="text-align:center; padding:12px;">
+                <div style="font-weight:900; font-size:1rem; margin-bottom:8px;">Table 1</div>
+                <div class="qr-placeholder">QR</div>
+                <div style="font-size:0.7rem; font-weight:700; color:#888; margin-top:6px;">🟢 Active</div>
+                <div class="flex gap-1 mt-1" style="justify-content:center;">
+                  <div class="btn btn-ghost btn-sm">📥</div>
+                  <div class="btn btn-ghost btn-sm">🔄</div>
+                </div>
+              </div>
+              <div class="card" style="text-align:center; padding:12px;">
+                <div style="font-weight:900; font-size:1rem; margin-bottom:8px;">Table 2</div>
+                <div class="qr-placeholder">QR</div>
+                <div style="font-size:0.7rem; font-weight:700; color:#888; margin-top:6px;">🟢 Active</div>
+                <div class="flex gap-1 mt-1" style="justify-content:center;">
+                  <div class="btn btn-ghost btn-sm">📥</div>
+                  <div class="btn btn-ghost btn-sm">🔄</div>
+                </div>
+              </div>
+              <div class="card" style="text-align:center; padding:12px; opacity:0.5;">
+                <div style="font-weight:900; font-size:1rem; margin-bottom:8px;">Table 3</div>
+                <div class="qr-placeholder" style="background:var(--cf-gray);">QR</div>
+                <div style="font-size:0.7rem; font-weight:700; color:#888; margin-top:6px;">🔴 Inactive</div>
+                <div class="flex gap-1 mt-1" style="justify-content:center;">
+                  <div class="btn btn-ghost btn-sm">📥</div>
+                  <div class="btn btn-ghost btn-sm">🔄</div>
+                </div>
+              </div>
+              <div class="card" style="text-align:center; padding:12px;">
+                <div style="font-weight:900; font-size:1rem; margin-bottom:8px;">Table 4</div>
+                <div class="qr-placeholder">QR</div>
+                <div style="font-size:0.7rem; font-weight:700; color:#888; margin-top:6px;">🟢 Active</div>
+                <div class="flex gap-1 mt-1" style="justify-content:center;">
+                  <div class="btn btn-ghost btn-sm">📥</div>
+                  <div class="btn btn-ghost btn-sm">🔄</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="btn btn-secondary btn-sm">📄 Télécharger tous les QR (A4)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 15 : Employés -->
+  <div class="device-wrap" style="align-items:flex-start;">
+    <div class="device-label">Écran 15 — Gestion des Employés</div>
+    <div class="desktop">
+      <div class="desktop-inner">
+        <div style="display:flex; height:100%;">
+          <div class="sidebar">
+            <div style="font-weight:900; font-size:0.85rem; margin-bottom:12px;">🍲 Chakula Flow</div>
+            <div class="sidebar-item">📊 Dashboard</div>
+            <div class="sidebar-item">🍗 Menu</div>
+            <div class="sidebar-item">🪑 Tables</div>
+            <div class="sidebar-item active">👥 Employés</div>
+            <div class="sidebar-item">📈 Ventes</div>
+            <div class="sidebar-item">⚙️ Paramètres</div>
+          </div>
+          <div class="desktop-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <div style="font-weight:900; font-size:1.1rem;">👥 Employés</div>
+              <div class="btn btn-primary btn-sm">+ Ajouter un employé</div>
+            </div>
+            <div style="border:2px solid var(--cf-dark); border-radius:10px; overflow:hidden; box-shadow:3px 3px 0 var(--cf-dark);">
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; background:var(--cf-dark); color:var(--cf-primary); padding:10px 14px; font-weight:800; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px;">
+                <span>Nom</span><span>Rôle</span><span>Téléphone</span><span>Statut</span><span>Actions</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; padding:10px 14px; border-bottom:1px dashed var(--cf-gray); font-size:0.85rem; font-weight:700; align-items:center;">
+                <span>Jean Kabongo</span>
+                <span class="badge badge-yellow" style="font-size:0.6rem;">Cuisinier</span>
+                <span style="font-family:monospace; font-size:0.75rem;">081234567</span>
+                <span style="color:var(--cf-secondary); font-weight:800;">🟢 Actif</span>
+                <span style="font-size:0.9rem;">🔄 ❌</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; padding:10px 14px; border-bottom:1px dashed var(--cf-gray); font-size:0.85rem; font-weight:700; align-items:center;">
+                <span>Marie Lumba</span>
+                <span class="badge badge-info" style="font-size:0.6rem;">Serveur</span>
+                <span style="font-family:monospace; font-size:0.75rem;">082345678</span>
+                <span style="color:var(--cf-secondary); font-weight:800;">🟢 Actif</span>
+                <span style="font-size:0.9rem;">🔄 ❌</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; padding:10px 14px; font-size:0.85rem; font-weight:700; align-items:center; opacity:0.5;">
+                <span>Pierre Mbuyi</span>
+                <span class="badge badge-yellow" style="font-size:0.6rem;">Cuisinier</span>
+                <span style="font-family:monospace; font-size:0.75rem;">083456789</span>
+                <span style="color:var(--cf-accent); font-weight:800;">🔴 Inactif</span>
+                <span style="font-size:0.9rem;">🔄 ❌</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 16 : Rapports Ventes -->
+  <div class="device-wrap" style="align-items:flex-start;">
+    <div class="device-label">Écran 16 — Rapports & Ventes</div>
+    <div class="desktop">
+      <div class="desktop-inner">
+        <div style="display:flex; height:100%;">
+          <div class="sidebar">
+            <div style="font-weight:900; font-size:0.85rem; margin-bottom:12px;">🍲 Chakula Flow</div>
+            <div class="sidebar-item">📊 Dashboard</div>
+            <div class="sidebar-item">🍗 Menu</div>
+            <div class="sidebar-item">🪑 Tables</div>
+            <div class="sidebar-item">👥 Employés</div>
+            <div class="sidebar-item active">📈 Ventes</div>
+            <div class="sidebar-item">⚙️ Paramètres</div>
+          </div>
+          <div class="desktop-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <div style="font-weight:900; font-size:1.1rem;">📈 Rapports de Ventes</div>
+              <div class="flex gap-1">
+                <div class="tab tab-active">Aujourd'hui</div>
+                <div class="tab">7 jours</div>
+                <div class="tab">30 jours</div>
+                <div class="btn btn-primary btn-sm">📥 Export CSV</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:16px;">
+              <div style="flex:2;">
+                <div class="card" style="margin-bottom:12px;">
+                  <div style="font-weight:800; font-size:0.85rem; margin-bottom:12px;">💰 Ventes par catégorie</div>
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                    <div style="width:60px; font-size:0.75rem; font-weight:700;">Plats</div>
+                    <div class="progress-bar" style="flex:1; margin:0;"><div class="progress-fill" style="width:70%;"></div></div>
+                    <div style="font-size:0.75rem; font-weight:900; width:60px; text-align:right;">70%</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                    <div style="width:60px; font-size:0.75rem; font-weight:700;">Boissons</div>
+                    <div class="progress-bar" style="flex:1; margin:0;"><div class="progress-fill" style="width:20%; background:var(--cf-info);"></div></div>
+                    <div style="font-size:0.75rem; font-weight:900; width:60px; text-align:right;">20%</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="width:60px; font-size:0.75rem; font-weight:700;">Desserts</div>
+                    <div class="progress-bar" style="flex:1; margin:0;"><div class="progress-fill" style="width:10%; background:var(--cf-accent);"></div></div>
+                    <div style="font-size:0.75rem; font-weight:900; width:60px; text-align:right;">10%</div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div style="font-weight:800; font-size:0.85rem; margin-bottom:8px;">🏆 Top 5 plats</div>
+                  <div class="table-row" style="padding:6px 0;"><span>1. Poulet Braisé</span><span style="font-weight:900;">32x</span></div>
+                  <div class="table-row" style="padding:6px 0;"><span>2. Coca-Cola</span><span style="font-weight:900;">28x</span></div>
+                  <div class="table-row" style="padding:6px 0;"><span>3. Alloc</span><span style="font-weight:900;">24x</span></div>
+                  <div class="table-row" style="padding:6px 0;"><span>4. Salade César</span><span style="font-weight:900;">15x</span></div>
+                  <div class="table-row" style="padding:6px 0; border-bottom:none;"><span>5. Eau minérale</span><span style="font-weight:900;">12x</span></div>
+                </div>
+              </div>
+              <div style="flex:1;">
+                <div class="card" style="margin-bottom:12px;">
+                  <div style="font-weight:800; font-size:0.85rem; margin-bottom:8px;">💳 Méthodes de paiement</div>
+                  <div class="flex items-center gap-1" style="margin-bottom:6px;">
+                    <div style="width:12px; height:12px; background:var(--cf-primary); border:1px solid var(--cf-dark); border-radius:2px;"></div>
+                    <span style="font-size:0.8rem; font-weight:700;">MPesa — 65%</span>
+                  </div>
+                  <div class="flex items-center gap-1" style="margin-bottom:6px;">
+                    <div style="width:12px; height:12px; background:var(--cf-info); border:1px solid var(--cf-dark); border-radius:2px;"></div>
+                    <span style="font-size:0.8rem; font-weight:700;">Cash — 30%</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <div style="width:12px; height:12px; background:var(--cf-accent); border:1px solid var(--cf-dark); border-radius:2px;"></div>
+                    <span style="font-size:0.8rem; font-weight:700;">Airtel — 5%</span>
+                  </div>
+                </div>
+                <div class="card">
+                  <div style="font-weight:800; font-size:0.85rem; margin-bottom:8px;">📊 Heures de pointe</div>
+                  <div style="display:flex; align-items:flex-end; gap:4px; height:80px;">
+                    <div style="flex:1; background:var(--cf-primary); border:1px solid var(--cf-dark); height:30%; border-radius:2px 2px 0 0;"></div>
+                    <div style="flex:1; background:var(--cf-primary); border:1px solid var(--cf-dark); height:20%; border-radius:2px 2px 0 0;"></div>
+                    <div style="flex:1; background:var(--cf-primary); border:1px solid var(--cf-dark); height:45%; border-radius:2px 2px 0 0;"></div>
+                    <div style="flex:1; background:var(--cf-primary); border:1px solid var(--cf-dark); height:80%; border-radius:2px 2px 0 0;"></div>
+                    <div style="flex:1; background:var(--cf-primary); border:1px solid var(--cf-dark); height:95%; border-radius:2px 2px 0 0;"></div>
+                    <div style="flex:1; background:var(--cf-primary); border:1px solid var(--cf-dark); height:60%; border-radius:2px 2px 0 0;"></div>
+                  </div>
+                  <div style="display:flex; gap:4px; margin-top:2px;">
+                    <div style="flex:1; text-align:center; font-size:0.5rem; font-weight:700; color:#888;">11h</div>
+                    <div style="flex:1; text-align:center; font-size:0.5rem; font-weight:700; color:#888;">12h</div>
+                    <div style="flex:1; text-align:center; font-size:0.5rem; font-weight:700; color:#888;">13h</div>
+                    <div style="flex:1; text-align:center; font-size:0.5rem; font-weight:700; color:#888;">18h</div>
+                    <div style="flex:1; text-align:center; font-size:0.5rem; font-weight:700; color:#888;">19h</div>
+                    <div style="flex:1; text-align:center; font-size:0.5rem; font-weight:700; color:#888;">20h</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran 17 : Paramètres -->
+  <div class="device-wrap" style="align-items:flex-start;">
+    <div class="device-label">Écran 17 — Paramètres du Restaurant</div>
+    <div class="desktop">
+      <div class="desktop-inner">
+        <div style="display:flex; height:100%;">
+          <div class="sidebar">
+            <div style="font-weight:900; font-size:0.85rem; margin-bottom:12px;">🍲 Chakula Flow</div>
+            <div class="sidebar-item">📊 Dashboard</div>
+            <div class="sidebar-item">🍗 Menu</div>
+            <div class="sidebar-item">🪑 Tables</div>
+            <div class="sidebar-item">👥 Employés</div>
+            <div class="sidebar-item">📈 Ventes</div>
+            <div class="sidebar-item active">⚙️ Paramètres</div>
+          </div>
+          <div class="desktop-content">
+            <div style="font-weight:900; font-size:1.1rem; margin-bottom:16px;">⚙️ Paramètres</div>
+            <div style="display:flex; gap:16px;">
+              <div style="flex:1;">
+                <div class="card" style="margin-bottom:12px;">
+                  <div style="font-weight:800; font-size:0.9rem; margin-bottom:12px;">🏪 Informations</div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#888; margin-bottom:4px;">NOM DU RESTAURANT</div>
+                  <div class="input" style="margin-bottom:10px;">Le Bougainvillier</div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#888; margin-bottom:4px;">ADRESSE</div>
+                  <div class="input" style="margin-bottom:10px;">12 Av. de la Paix, Kinshasa</div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#888; margin-bottom:4px;">TÉLÉPHONE</div>
+                  <div class="input">+243 81 234 5678</div>
+                </div>
+                <div class="card">
+                  <div style="font-weight:800; font-size:0.9rem; margin-bottom:12px;">💰 Fiscalité</div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#888; margin-bottom:4px;">TVA (%)</div>
+                  <div class="input" style="margin-bottom:10px;">16</div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#888; margin-bottom:4px;">DEVISE</div>
+                  <div class="input">CDF (Franc Congolais)</div>
+                </div>
+              </div>
+              <div style="flex:1;">
+                <div class="card" style="margin-bottom:12px;">
+                  <div style="font-weight:800; font-size:0.9rem; margin-bottom:12px;">🎨 Personnalisation</div>
+                  <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                    <div style="width:50px; height:50px; background:var(--cf-primary); border:2px solid var(--cf-dark); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">🍲</div>
+                    <div>
+                      <div style="font-weight:800; font-size:0.8rem;">Logo actuel</div>
+                      <div style="font-size:0.7rem; font-weight:700; color:#888;">Chakula Flow par défaut</div>
+                    </div>
+                  </div>
+                  <div class="btn btn-ghost btn-sm">📤 Changer le logo</div>
+                </div>
+                <div class="card" style="margin-bottom:12px;">
+                  <div style="font-weight:800; font-size:0.9rem; margin-bottom:12px;">💳 Paiement</div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#888; margin-bottom:4px;">CLÉ API MPESA</div>
+                  <div class="input" style="margin-bottom:10px; font-family:monospace;">••••••••••••••••</div>
+                  <div style="font-size:0.75rem; font-weight:800; color:#888; margin-bottom:4px;">CLÉ API AIRTEL</div>
+                  <div class="input" style="font-family:monospace;">••••••••••••••••</div>
+                </div>
+                <div class="card" style="border-color:var(--cf-accent); background:rgba(255,0,110,0.05);">
+                  <div style="font-weight:800; font-size:0.9rem; margin-bottom:8px; color:var(--cf-accent);">⚠️ Zone dangereuse</div>
+                  <div class="btn btn-accent btn-sm" style="margin-bottom:6px;">🗑️ Réinitialiser les données</div>
+                  <div class="btn btn-accent btn-sm">🚫 Supprimer le compte</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SUPER ADMIN ==================== -->
+<div class="section-title">🔧 Panel Super Admin (PATER LABS)</div>
+<div class="devices-grid" style="grid-template-columns: 1fr;">
+
+  <!-- Écran 18 : Gestion des Licences -->
+  <div class="device-wrap" style="align-items:flex-start;">
+    <div class="device-label">Écran 18 — Gestion des Licences</div>
+    <div class="desktop">
+      <div class="desktop-inner">
+        <div style="display:flex; height:100%;">
+          <div class="sidebar" style="width:180px;">
+            <div style="font-weight:900; font-size:0.85rem; margin-bottom:12px;">🔧 PATER LABS</div>
+            <div class="sidebar-item active">🗝️ Licences</div>
+            <div class="sidebar-item">📊 Stats</div>
+            <div class="sidebar-item">🎫 Support</div>
+            <div class="sidebar-item">⚙️ Système</div>
+          </div>
+          <div class="desktop-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <div style="font-weight:900; font-size:1.1rem;">🗝️ Licences actives</div>
+              <div class="btn btn-primary btn-sm">+ Nouvelle licence</div>
+            </div>
+            <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:16px;">
+              <div class="kpi-card" style="background:var(--cf-primary);">
+                <div class="kpi-value">12</div>
+                <div class="kpi-label">Licences actives</div>
+              </div>
+              <div class="kpi-card" style="background:var(--cf-secondary);">
+                <div class="kpi-value">3</div>
+                <div class="kpi-label">En essai</div>
+              </div>
+              <div class="kpi-card" style="background:var(--cf-accent); color:#fff;">
+                <div class="kpi-value">2</div>
+                <div class="kpi-label">Expirées</div>
+              </div>
+              <div class="kpi-card" style="background:var(--cf-info);">
+                <div class="kpi-value">8.4M</div>
+                <div class="kpi-label">CDF ce mois</div>
+              </div>
+            </div>
+            <div style="border:2px solid var(--cf-dark); border-radius:10px; overflow:hidden; box-shadow:3px 3px 0 var(--cf-dark);">
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; background:var(--cf-dark); color:var(--cf-primary); padding:10px 14px; font-weight:800; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.5px;">
+                <span>Restaurant</span><span>Type</span><span>Version</span><span>Installé</span><span>Statut</span><span>Actions</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; padding:10px 14px; border-bottom:1px dashed var(--cf-gray); font-size:0.8rem; font-weight:700; align-items:center;">
+                <span>Le Bougainvillier</span>
+                <span class="badge badge-yellow" style="font-size:0.6rem;">Licence</span>
+                <span>1.0.2</span>
+                <span style="font-size:0.75rem; color:#888;">01 Mai 2026</span>
+                <span style="color:var(--cf-secondary); font-weight:800;">🟢 Actif</span>
+                <span style="font-size:0.9rem;">🔄 📋 🔧</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; padding:10px 14px; border-bottom:1px dashed var(--cf-gray); font-size:0.8rem; font-weight:700; align-items:center;">
+                <span>Chez Mama Yemo</span>
+                <span class="badge badge-info" style="font-size:0.6rem;">SaaS</span>
+                <span>1.0.2</span>
+                <span style="font-size:0.75rem; color:#888;">05 Mai 2026</span>
+                <span style="color:var(--cf-secondary); font-weight:800;">🟢 Actif</span>
+                <span style="font-size:0.9rem;">🔄 📋 🔧</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; padding:10px 14px; font-size:0.8rem; font-weight:700; align-items:center; opacity:0.5;">
+                <span>Resto du Coin</span>
+                <span class="badge badge-yellow" style="font-size:0.6rem;">Licence</span>
+                <span>1.0.0</span>
+                <span style="font-size:0.75rem; color:#888;">15 Avr 2026</span>
+                <span style="color:var(--cf-accent); font-weight:800;">🔴 Expiré</span>
+                <span style="font-size:0.9rem;">🔄 📋 🔧</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center; margin-top:60px; padding:30px; font-weight:800; font-size:0.9rem; color:#888;">
+  🍲 Chakula Flow — Maquettes Visuelles Complètes v1.0 — PATER LABS — 2026<br>
+  18 écrans • 4 profils • 1 vision
+</div>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+Voici le **parcours complet** de Chakula Flow — découpé en **parcours utilisateur** (ce que vivent les gens) et
+**parcours commercial** (comment PATER LABS vend et déploie).
+
+---
+
+## 🍽️ Parcours 1 : Le Client (en salle)
+
+C'est le cœur du produit. Chaque étape doit être **< 10 secondes** de friction.
+
+```
+ARRIVÉE          SCAN            CHOIX           COMMANDE         ATTENTE          NOTIFICATION      PAIEMENT         DÉPART
+  │                │               │                │                │                │                │               │
+  ▼                ▼               ▼                ▼                ▼                ▼                ▼               ▼
+S'assoit ──► Ouvre caméra ──► Parcours ──► Ajoute au ──► Voit le ──► Reçoit ──► Paie par ──► Part avec
+à table      scan QR code      catégories    panier        compte à    "C'est prêt!"   mobile      facture SMS
+             │                 │             │             rebours     │               money       │
+             ▼                 ▼             ▼             ▼           ▼               ▼           ▼
+           Menu s'ouvre      Voir prix     Note "sans    "18 min      Vibre + son    Confirme    PDF dans
+           instantanément    + photos      piment"       restantes"   push           code USSD   WhatsApp
+```
+
+**Points de friction à éliminer :**
+- ❌ Pas d'app à télécharger (PWA)
+- ❌ Pas d'inscription obligatoire (optionnelle post-commande)
+- ❌ Pas de menu papier obsolète (prix en temps réel)
+- ❌ Pas d'appel au serveur (le client gère tout seul)
+
+---
+
+## 👨‍🍳 Parcours 2 : Le Cuisinier
+
+Le cuisinier n'est **pas un informaticien**. Son écran doit être lisible à 2 mètres, avec des boutons énormes.
+
+```
+DÉBUT SERVICE     COMMANDE ENTRÉE    PRÉPARATION      PLAT PRÊT        FIN SERVICE
+     │                 │                │                │                │
+     ▼                 ▼                ▼                ▼                ▼
+Allume la      Nouvelle cmd      Clique "En        Clique "Prêt"    Éteint l'écran
+tablette ──►   apparaît en haut  préparation"  ──►  (notif auto    ──►  consulte
+(dashboard     de la liste         (timer démarre)    au client)        stats du
+cuisine)                                             │                jour
+                                                     ▼
+                                               Plat disparaît
+                                               de la liste ou
+                                               passe en "Servi"
+```
+
+**Règles d'or pour le dashboard cuisine :**
+- Police **24px minimum** (mains grasses, écran loin)
+- Boutons **"Prêt" = vert néon**, **"En préparation" = jaune**
+- Son distinct par commande (pas agaçant, un simple "bip")
+- Mode **hors ligne** : si le WiFi coupe, la commande reste affichée et se synchronise au retour
+
+---
+
+## 🧑‍💼 Parcours 3 : Le Propriétaire
+
+Son parcours est en **3 phases** : installation → exploitation → optimisation.
+
+### Phase A : Installation (Jour 1)
+```
+Reçoit l'app ──► Crée son menu ──► Ajoute ses tables ──► Imprime les QR ──► Forme son équipe
+  │               │                  │                    │                  │
+  ▼               ▼                  ▼                    ▼                  ▼
+Installe sur    4 catégories        Table 1 à 8         PDF A4 prêt        15 min de
+son PC/Tablette 12 plats            Génération auto     à découper         démo avec
+                Prix + temps        des QR codes        et coller          le cuisinier
+```
+
+### Phase B : Exploitation (Quotidien)
+```
+Ouvre le ──► Consulte les ──► Modifie un ──► Gère les ──► Ferme la
+dashboard    ventes du jour   prix si besoin   stocks (épuisé)   caisse
+  │            │                │                │               │
+  ▼            ▼                ▼                ▼               ▼
+Chiffre      Nombre de          Changement       Plat retiré     Rapport
+affiché      commandes          instantané       du menu         PDF envoyé
+en temps     Plat le plus       pour tous les    en temps réel   par email
+réel         vendu              clients
+```
+
+### Phase C : Optimisation (Hebdomadaire)
+```
+Analyse les ──► Ajuste les ──► Crée une ──► Consulte les
+temps d'attente   prix selon      offre         avis clients
+réels vs estimés  la saison       (Phase 2)     (Phase 2)
+```
+
+---
+
+## 🛵 Parcours 4 : Le Client Distant (Phase 2)
+
+Même application, mais le client n'est pas physiquement là.
+
+```
+CHEZ LUI        CHOIX DU MODE      COMMANDE          SUIVI            RÉCUPÈRE/LIVRAISON
+   │                │                │                │                │
+   ▼                ▼                ▼                ▼                ▼
+Ouvre l'app ──► "À emporter"   ──► Commande    ──► "En préparation" ──► Reçoit notif
+ou le web         ou               et paie         → "Prête"           "C'est prêt !"
+                  "Livraison"      en ligne        → "En route"        ou livreur
+                                                      (Phase 2)         arrive
+```
+
+---
+
+## 💼 Parcours 5 : Commercial PATER LABS (Comment tu vends)
+
+C'est le parcours **entrepreneurial**. Comment tu passes de 0 à ton premier client payant.
+
+```
+SEMAINE 1-2          SEMAINE 3           SEMAINE 4           MOIS 2
+   │                    │                   │                   │
+   ▼                    ▼                   ▼                   ▼
+Développe le ──► Installe chez ──► Corrige les ──► Signe le
+MVP complet      un ami / un      bugs en live      2ème client
+                 restaurant       avec 1 client     (payant)
+                 testeur (gratuit)    │
+                                      ▼
+                                Film des stories
+                                "Avant / Après"
+                                pour le marketing
+```
+
+### Le funnel de vente en RDC
+```
+PROSPECT          DÉMO              ESSAI             CONVERSION        FIDÉLISATION
+   │               │                 │                 │                │
+   ▼               ▼                 ▼                 ▼                ▼
+Restaurateur ──► 15 min sur ──► 1 semaine ──► Choix :        ──► Support
+rencontré        place avec      gratuite        Licence       WhatsApp
+au marché        une table       (testeur)       1 200$        mensuel
+ou via           et un QR                        ou            + mises à
+WhatsApp                         SaaS 89$/mois    jour
+```
+
+---
+
+## 🏗️ Parcours 6 : Technique (Développement)
+
+Le chemin que **toi, le développeur**, dois suivre.
+
+```
+SEMAINE 1              SEMAINE 2              SEMAINE 3              SEMAINE 4
+    │                      │                      │                      │
+    ▼                      ▼                      ▼                      ▼
+Backend Core        Commande + Cuisine    Paiement + Notif      Admin + Polish
+    │                      │                      │                      │
+    ▼                      ▼                      ▼                      ▼
+• Migrations          • Panier frontend      • PDF facture         • Dashboard
+• Modèles Eloquent    • Envoi commande       • Mobile Money        propriétaire
+• Auth Sanctum        • Dashboard            • Push web/SMS        • Rapports ventes
+• CRUD Menu           cuisinier temps        • Compte client       • Déploiement
+• CRUD Tables         réel                 (optionnel)             chez client
+• API endpoints       • Timer préparation                          • Tests charge
+```
+
+---
+
+## 🎯 Résumé visuel : Les 3 parcours en parallèle
+
+```
+TEMPS →    0 min        2 min        5 min        20 min       25 min       30 min
+           │            │            │            │            │            │
+CLIENT     │  Scan QR   │  Commande  │  Attente   │  Mange     │  Paiement  │  Part
+           │            │            │            │            │            │
+CUISINIER  │  ───────   │  Reçoit    │  Prépare   │  "Prêt!"   │  ───────   │  Suivant
+           │            │  commande  │            │            │            │
+PROPRIÉTAIRE│  ───────  │  Vente +1  │  ───────   │  ───────   │  CA +15k   │  Rapport
+```
+
+---
+
+Tu veux que je te génère un **schéma visuel** de ces parcours (type flowchart) en image/PNG, ou tu préfères passer directement au **code Laravel** maintenant ? 🚀

@@ -1,0 +1,45 @@
+# Android
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Kotlin
+/bin
+/gen
+*.class
+*.kt.samples
+*.kt.sample
+
+# Mobile-specific
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Gradle
+.gradle/
+build/
+
+# Signing files
+*.jks
+*.keystore
+*.p12
+
+# Log files
+*.log
+
+# Android Studio internal
+.idea/
+*.iml

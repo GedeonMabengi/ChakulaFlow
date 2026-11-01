@@ -1,0 +1,34 @@
+ce qui est fait :
+Landing page
+Charte graphique
+ce qui reste :
+    - Definire le plus clairement possible ce qui est censer faire l'application
+    - Cahier des charge en pdf
+    - User flow (Parcours user)
+    - Architecture DB
+    - UI/UX
+    - Controller
+    - Vue
+    - Model
+    - Code de confirmation, ...
+
+A prompter :
+- Generer la charte graphique en pdf/Generer l'identite visuel egalement
+- Explique moi de la maniere la plus clairement possiblece que doit faire cet application
+- Generer un Cahier de charge pour cet application
+- Decrit le user Parcours de cet application
+- For each(ecran){
+        donne la maquette correspondante en rapport avec la charte graphique
+    }
+- En fonction des fonctionnalites, du Parcours user, genere des migrations laravel pour cet application
+- En fonction des migrations laravel genere les Models
+- En fonction des fonctionnalites de l'application, migrations et Models genere tous les Controllers et les vues qui y sont associe
+- Effectue les tests complets pour cet application
+- Optimise cet application pour ce qui est des requettes des bases des donners, l'architecture generales (arborescences des vues, models et controller) pour eviter la dette technique
+- Code la version monile de cet application en mettant ton code dans le projet kotline creer dans le dossier ./Applications
+- Recherche les failles de securite dans cet application et corrige les
+
+
+g00000000000h0000000000p
+_JKWDeJasO72sPk7
+um2ZEwiutflyuL0z9xIM

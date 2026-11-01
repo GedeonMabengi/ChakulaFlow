@@ -1,0 +1,289 @@
+Voici la description exhaustive de **chaque écran** de Chakula Flow, organisée par profil utilisateur.
+
+---
+
+## 📱 Écrans Client (PWA / Flutter)
+
+L'expérience commence par un QR code et se termine par une facture. Aucune installation obligatoire.
+
+### Écran 1 : Landing QR (Scan)
+**Qui :** Client assis à la table
+**Contenu :**
+- Fond blanc, bordure noire 3px, logo Chakula Flow centré
+- Gros bouton jaune néon : **"Scanner le menu"**
+- Alternative : champ pour entrer manuellement le numéro de table (si caméra défectueuse)
+- Bas de page : nom du restaurant, adresse courte, WiFi gratuit (optionnel)
+
+**Action :** Ouvre la caméra, scan le QR collé sur la table.
+
+---
+
+### Écran 2 : Menu Principal
+**Qui :** Client après scan
+**Contenu :**
+- Header fixe : logo restaurant + numéro de table (ex: **"Table 4"** en badge vert)
+- Liste des catégories scrollable horizontalement : 🍽️ Entrées | 🍗 Plats | 🥤 Boissons | 🍰 Desserts
+- Grille de plats : image (ratio 4:3, bordure 2px), nom en 800, prix en accent rose, temps d'attente en badge jaune
+- Si plat épuisé : overlay gris, texte "Indisponible", non cliquable
+- Footer fixe : bouton **"Voir le panier (0)"** jaune néon, visible dès le 1er ajout
+
+**Action :** Tap sur une catégorie pour filtrer. Tap sur un plat pour voir le détail.
+
+---
+
+### Écran 3 : Détail du Plat
+**Qui :** Client choisissant
+**Contenu :**
+- Image pleine largeur (max 250px hauteur), bordure basse noire 3px
+- Nom du plat (Display 900, 24px)
+- Description (Body 600, gris foncé)
+- **Prix** (Accent 900, 28px) + **Temps estimé** (badge jaune avec icône ⏱)
+- Sélecteur quantité : [-] 1 [+] (boutons bordure noire, shadow décalée)
+- Champ **"Note pour la cuisine"** (input texte, ex: "Sans piment", "Cuisson bien done")
+- Bouton principal **"+ Ajouter au panier"** (jaune néon, pleine largeur, 56px hauteur)
+- Bouton secondaire **"Retour au menu"** (ghost)
+
+**Action :** Ajoute au panier → retour automatique au Menu avec toast vert "Ajouté !"
+
+---
+
+### Écran 4 : Panier
+**Qui :** Client avant validation
+**Contenu :**
+- Liste des plats ajoutés : image miniature, nom, quantité, prix unitaire, note cuisine (si présente)
+- Bouton poubelle rose à droite de chaque ligne pour supprimer
+- Séparateur dashed noir
+- Sous-total | TVA (16%) | **Total** (fond jaune néon, texte 900, 24px)
+- Choix du mode : **"Manger sur place"** (par défaut) | **"À emporter"** (Phase 2)
+- Bouton **"Commander"** (vert néon, pleine largeur, shadow 4px)
+- Mention : "En commandant, vous acceptez les CGV du restaurant"
+
+**Action :** Valide → envoi en cuisine → redirection vers Suivi de Commande.
+
+---
+
+### Écran 5 : Suivi de Commande (Temps Réel)
+**Qui :** Client ayant commandé
+**Contenu :**
+- Header : **"Commande #CMD-042"** (Mono 700) + **"Table 4"**
+- Timeline verticale des plats :
+  - 🟡 En préparation... (compte à rebours actif)
+  - 🟢 Prêt ! (avec heure de fin)
+  - ⏳ En attente (si pas encore commencé)
+- Section **"Temps total estimé"** : barre de progression jaune
+- Bouton **"Demander l'addition"** (apparaît quand tous les plats sont "Servis")
+- Bouton **"Appeler un serveur"** (fallback, envoie une notif au serveur)
+
+**Règle :** Rafraîchissement auto toutes les 5 secondes (polling) ou WebSocket si dispo.
+
+---
+
+### Écran 6 : Notification "Plat Prêt"
+**Qui :** Client (popup/overlay)
+**Contenu :**
+- Overlay plein écran, fond vert néon `#39FF14`, bordure noire 3px
+- Icône cloche géante 🔔
+- Texte : **"Votre [Nom du Plat] est prêt !"** (Display 900)
+- Sous-texte : "Récupérez-le au comptoir / Table 4"
+- Bouton **"J'ai compris"** (noir, texte blanc)
+- Vibration du téléphone (HapticFeedback) + son court "ding"
+
+**Action :** Ferme la notif. Le plat passe à l'état "Servi" dans la timeline.
+
+---
+
+### Écran 7 : Paiement
+**Qui :** Client demandant l'addition
+**Contenu :**
+- Récapitulatif détaillé : plats, quantités, prix unitaire, sous-total, TVA, **Total**
+- Choix du mode de paiement :
+  - **📱 Mobile Money** (MPesa / Airtel / Orange) — sélection par icône
+  - **💵 Espèces** — génère un QR pour le serveur
+- Si Mobile Money : champ numéro de téléphone + bouton **"Valider le paiement"**
+- Instructions USSD affichées si l'API mobile money est lente
+
+**Action :** Paiement confirmé → génération facture PDF → redirection Écran 8.
+
+---
+
+### Écran 8 : Facture Digitale + Confirmation
+**Qui :** Client ayant payé
+**Contenu :**
+- Badge vert **"Paiement confirmé"**
+- Aperçu de la facture (scrollable) : logo restaurant, date, table, détail, total
+- Bouton **"Télécharger le PDF"**
+- Bouton **"Recevoir par SMS"** (champ téléphone si pas renseigné)
+- Bouton **"Recevoir par Email"** (champ email)
+- Bouton **"Créer un compte"** (optionnel, Phase 2 : "Gardez votre historique et gagnez des bonus")
+- Bouton **"Nouvelle commande"** (retour au menu, même table)
+
+---
+
+### Écran 9 : Création de Compte (Optionnel)
+**Qui :** Client voulant fidélité
+**Contenu :**
+- Titre : "Rejoignez Chakula Flow"
+- Champs : Nom, Téléphone, Email, Mot de passe
+- Bouton **"S'inscrire"** (jaune néon)
+- Lien **"Plus tard"** (ghost, permet de skipper)
+- Mention : "5ème commande = 10% de réduction" (incitation Phase 2)
+
+---
+
+## 👨‍🍳 Écrans Cuisinier (Dashboard Cuisine)
+
+Un seul écran principal, optimisé pour être lu à 2 mètres, avec des doigts gras et des mains mouillées.
+
+### Écran 10 : Dashboard Cuisine (Liste des Commandes)
+**Qui :** Cuisinier en service
+**Contenu :**
+- Header fixe : nom du restaurant, heure, nombre de commandes actives (badge jaune)
+- Toggle vue : **"Par Commande"** | **"Par Plat"** (groupement par type de plat)
+- Liste verticale des commandes, triées par ancienneté (la plus vieille en haut)
+- Chaque carte commande :
+  - **Numéro** gros (Mono 700, 24px) : CMD-042
+  - **Table** : badge noir, texte blanc
+  - **Plats** : liste avec quantité et note cuisine (highlight en jaune si note présente)
+  - **Temps** : compteur défilant (ex: "12 min écoulées / 20 min estimées")
+  - **Barre de progression** : jaune (en cours) → vert (à temps) → rouge (retard)
+- Boutons d'action par plat :
+  - **"En préparation"** (jaune) — désactivé si déjà cliqué
+  - **"Prêt !"** (vert néon, 64px de haut, pleine largeur de la carte) — envoie la notif au client
+
+**Règles :**
+- Son "bip" distinct à chaque nouvelle commande
+- Si retard > 5 min : carte pulse en rose, son plus insistant
+- Mode hors ligne : les commandes restent affichées, les actions sont mises en file d'attente
+
+---
+
+### Écran 11 : Historique Cuisine (Journée)
+**Qui :** Cuisinier en fin de service
+**Contenu :**
+- Liste des commandes de la journée
+- Filtres : Toutes | En cours | Prêtes | Servies | Annulées
+- Stats rapides : total plats préparés, temps moyen de préparation, retard moyen
+- Bouton **"Exporter"** (PDF simple pour le propriétaire)
+
+---
+
+## 🧑‍💼 Écrans Propriétaire (Admin Web)
+
+Dashboard complet pour gérer le restaurant comme un SaaS local.
+
+### Écran 12 : Dashboard Propriétaire (Accueil)
+**Qui :** Propriétaire/gérant
+**Contenu :**
+- Header : logo restaurant, nom du propriétaire, bouton déconnexion
+- Cartes KPI en haut :
+  - **CA du jour** (gros chiffre, vert si positif vs hier)
+  - **Commandes aujourd'hui**
+  - **Plat le plus vendu**
+  - **Temps moyen de préparation**
+- Graphique simple (barres) : ventes des 7 derniers jours
+- Liste des **commandes en cours** (live, 5 dernières)
+- Bouton rapide : **"Modifier le menu"** | **"Gérer les tables"** | **"Voir les factures"**
+
+---
+
+### Écran 13 : Gestion du Menu (CRUD)
+**Qui :** Propriétaire
+**Contenu :**
+- Sidebar : Catégories (Entrées, Plats, Boissons, Desserts) — drag & drop pour réordonner
+- Liste des plats par catégorie :
+  - Image miniature (60×60, bordure 2px)
+  - Nom, prix, temps de préparation, disponibilité (toggle on/off)
+  - Boutons : ✏️ Modifier | 🗑️ Supprimer | 👁️ Preview
+- Bouton **"+ Ajouter un plat"** (jaune néon, fixe en bas à droite)
+- Formulaire d'ajout/modal :
+  - Nom, Description, Prix (CDF), Temps de préparation (min)
+  - Upload image (max 2MB, preview instantanée)
+  - Toggle **"Disponible aujourd'hui"**
+  - Sélection catégorie (dropdown)
+
+**Règle :** Changement instantané sur le menu client (pas de délai).
+
+---
+
+### Écran 14 : Gestion des Tables & QR Codes
+**Qui :** Propriétaire
+**Contenu :**
+- Grille des tables : numéro, statut (active/inactive), QR code miniature
+- Bouton **"+ Nouvelle table"**
+- Par table :
+  - **Générer/Régénérer QR** (si le client perd le sticker)
+  - **Télécharger QR** (PNG A4 prêt à imprimer, 8×8 cm)
+  - **Désactiver** (la table disparaît du système)
+  - **Voir l'historique** des commandes de cette table
+- Section **"Impression"** : téléchargement PDF avec tous les QR codes sur une page A4 (prêt à découper)
+
+---
+
+### Écran 15 : Gestion des Utilisateurs
+**Qui :** Propriétaire
+**Contenu :**
+- Liste : Nom, Rôle (Cuisinier / Serveur / Admin), Téléphone, Dernière connexion
+- Bouton **"+ Ajouter un employé"**
+- Formulaire : Nom, Téléphone, Rôle (dropdown), Mot de passe temporaire
+- Actions : 🔄 Réinitialiser mot de passe | ❌ Révoquer accès
+- Le propriétaire ne peut pas se révoquer lui-même (sécurité)
+
+---
+
+### Écran 16 : Rapports & Ventes
+**Qui :** Propriétaire
+**Contenu :**
+- Filtres : Aujourd'hui | Hier | Cette semaine | Ce mois | Personnalisé
+- Tableau des ventes : Date, N° Commande, Table, Total, Méthode de paiement, Statut
+- Export **CSV** ou **PDF** (pour comptable)
+- Stats détaillées :
+  - Répartition par catégorie (camembert simple)
+  - Top 10 plats les plus vendus
+  - Heures de pointe (graphique courbe)
+  - Méthodes de paiement (barres)
+
+---
+
+### Écran 17 : Paramètres du Restaurant
+**Qui :** Propriétaire
+**Contenu :**
+- **Infos générales** : Nom du restaurant, adresse, téléphone, email
+- **Fiscalité** : Numéro d'immatriculation, TVA (%), devise par défaut (CDF / USD)
+- **Personnalisation** : Upload logo (remplace le logo Chakula Flow sur les factures), couleur d'accent secondaire (optionnel)
+- **Horaires** : Heures d'ouverture (pour désactiver les commandes hors service)
+- **Paiement** : Clés API Mobile Money (champs sécurisés, masqués)
+- **Danger Zone** : Réinitialiser toutes les données, Supprimer le compte
+
+---
+
+## 🔧 Écrans Super Admin (PATER LABS)
+
+Pour toi, quand tu vends la licence ou gères le SaaS.
+
+### Écran 18 : Gestion des Licences (Panel PATER LABS)
+**Qui :** Toi, développeur
+**Contenu :**
+- Liste des restaurants installés : nom, version, date d'installation, type (Licence / SaaS)
+- Statut : 🟢 Actif | 🟡 Essai | 🔴 Expiré
+- Actions : 🔄 Forcer mise à jour | 📋 Voir logs | 🔧 Accès support distant
+- Bouton **"Générer nouvelle licence"** (crée une clé d'activation unique)
+
+---
+
+## 🎯 Récapitulatif par profil
+
+| Profil | Nombre d'écrans | Écran le plus important |
+|--------|----------------|------------------------|
+| **Client** | 9 écrans | **Suivi de Commande** (c'est là que la magie opère) |
+| **Cuisinier** | 2 écrans | **Dashboard Cuisine** (doit fonctionner sans réfléchir) |
+| **Propriétaire** | 6 écrans | **Dashboard Accueil** (doit vendre la valeur du produit) |
+| **Super Admin** | 1 écran | **Gestion Licences** (ton business model) |
+
+---
+
+Tu veux maintenant que je te génère :
+1. **Les wireframes textuels** de chaque écran (structure HTML/CSS prête à copier) ?
+2. **Le MCD (Modèle Conceptuel de Données)** avec toutes les tables et relations ?
+3. **Les migrations Laravel** directement ?
+
+Dis-moi par quoi tu veux démarrer le code. 🚀

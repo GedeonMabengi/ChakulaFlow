@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 320 80">
+  <rect x="4" y="4" width="72" height="72" rx="18" fill="#EFFF00" stroke="#0B0C0F" stroke-width="4"/>
+  <rect x="8" y="8" width="72" height="72" rx="18" fill="none" stroke="#0B0C0F" stroke-width="3"/>
+  <path d="M22 38 Q22 58 40 58 Q58 58 58 38" fill="none" stroke="#0B0C0F" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="40" cy="38" rx="18" ry="6" fill="#0B0C0F"/>
+  <path d="M32 28 Q34 20 30 16" fill="none" stroke="#0B0C0F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M40 26 Q42 18 38 14" fill="none" stroke="#0B0C0F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48 28 Q50 20 46 16" fill="none" stroke="#0B0C0F" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="62" cy="18" r="6" fill="#39FF14" stroke="#0B0C0F" stroke-width="2"/>
+  <text x="96" y="38" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="28" fill="#0B0C0F" letter-spacing="-1">Chakula</text>
+  <text x="96" y="64" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="28" fill="#FF006E" letter-spacing="-1">Flow</text>
+  <text x="96" y="74" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8" fill="#666666" letter-spacing="1">COMMANDE DIGITALE</text>
+</svg>

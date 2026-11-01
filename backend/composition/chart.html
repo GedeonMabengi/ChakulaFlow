@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chakula Flow — Living Styleguide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cf-primary: #EFFF00;
+    --cf-secondary: #39FF14;
+    --cf-accent: #FF006E;
+    --cf-info: #00F0FF;
+    --cf-dark: #0B0C0F;
+    --cf-light: #FAFAFA;
+    --cf-white: #FFFFFF;
+    --cf-gray: #E5E5E5;
+    --cf-gray-dark: #888888;
+
+    --font-display: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 50px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+
+    --shadow-brutal: 4px 4px 0 var(--cf-dark);
+    --shadow-brutal-lg: 8px 8px 0 var(--cf-dark);
+    --shadow-brutal-hover: 6px 6px 0 var(--cf-dark);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: var(--font-display);
+    background: var(--cf-light);
+    color: var(--cf-dark);
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  /* ===== HEADER ===== */
+  .sg-header {
+    background: var(--cf-dark);
+    color: var(--cf-light);
+    padding: 32px var(--space-5);
+    border-bottom: 4px solid var(--cf-primary);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .sg-header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sg-header h1 {
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sg-header p {
+    font-size: 0.85rem;
+    color: var(--cf-gray-dark);
+    font-weight: 600;
+  }
+  .sg-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sg-nav a {
+    color: var(--cf-light);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 8px 14px;
+    border: 2px solid #333;
+    border-radius: var(--radius-xl);
+    transition: all 0.2s;
+  }
+  .sg-nav a:hover {
+    background: var(--cf-primary);
+    color: var(--cf-dark);
+    border-color: var(--cf-dark);
+  }
+
+  /* ===== SECTIONS ===== */
+  .sg-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-7) var(--space-5);
+    border-bottom: 3px dashed var(--cf-gray);
+  }
+  .sg-section:last-child { border-bottom: none; }
+
+  .sg-title {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    margin-bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sg-subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cf-gray-dark);
+    margin-bottom: var(--space-6);
+    max-width: 600px;
+  }
+
+  /* ===== COLORS ===== */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--space-5);
+  }
+  .color-card {
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-brutal);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .color-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-brutal-hover); }
+  .color-swatch { height: 100px; width: 100%; }
+  .color-info {
+    padding: var(--space-4);
+    background: var(--cf-white);
+  }
+  .color-name {
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+  }
+  .color-hex {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--cf-gray-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .copy-hint {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--cf-accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .color-card:hover .copy-hint { opacity: 1; }
+
+  /* ===== TYPOGRAPHY ===== */
+  .type-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-brutal-lg);
+  }
+  .type-table th, .type-table td {
+    padding: var(--space-4) var(--space-5);
+    text-align: left;
+    border-bottom: 2px solid var(--cf-gray);
+    font-size: 0.9rem;
+  }
+  .type-table th {
+    background: var(--cf-dark);
+    color: var(--cf-primary);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+  }
+  .type-table tr:last-child td { border-bottom: none; }
+  .type-sample { display: block; margin-bottom: 4px; }
+  .type-token {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    background: var(--cf-gray);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  /* ===== SPACING ===== */
+  .space-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .space-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+  }
+  .space-bar {
+    background: var(--cf-primary);
+    border: 2px solid var(--cf-dark);
+    height: 24px;
+    border-radius: var(--radius-sm);
+  }
+  .space-label {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+    min-width: 100px;
+  }
+  .space-val {
+    font-weight: 600;
+    color: var(--cf-gray-dark);
+    font-size: 0.85rem;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    align-items: flex-start;
+  }
+  .cf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: var(--radius-xl);
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    border: 3px solid var(--cf-dark);
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: var(--shadow-brutal);
+    font-family: var(--font-display);
+  }
+  .cf-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-brutal-hover);
+  }
+  .cf-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--cf-dark);
+  }
+  .cf-btn-primary { background: var(--cf-primary); color: var(--cf-dark); }
+  .cf-btn-secondary { background: var(--cf-secondary); color: var(--cf-dark); }
+  .cf-btn-accent { background: var(--cf-accent); color: #fff; }
+  .cf-btn-info { background: var(--cf-info); color: var(--cf-dark); }
+  .cf-btn-dark { background: var(--cf-dark); color: var(--cf-light); }
+  .cf-btn-ghost { background: var(--cf-white); color: var(--cf-dark); }
+  .cf-btn-sm { padding: 10px 20px; font-size: 0.85rem; }
+  .cf-btn-lg { padding: 18px 36px; font-size: 1.15rem; }
+
+  /* ===== CARDS ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-5);
+  }
+  .cf-card {
+    background: var(--cf-white);
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-brutal-lg);
+    transition: transform 0.2s;
+  }
+  .cf-card:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 12px 12px 0 var(--cf-dark);
+  }
+  .cf-card h4 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: var(--space-3);
+  }
+  .cf-card p {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cf-gray-dark);
+    line-height: 1.5;
+  }
+
+  /* ===== BADGES ===== */
+  .badge-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .cf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-xl);
+    font-weight: 800;
+    font-size: 0.85rem;
+    border: 2px solid var(--cf-dark);
+    box-shadow: 3px 3px 0 var(--cf-dark);
+  }
+  .cf-badge-primary { background: var(--cf-primary); }
+  .cf-badge-secondary { background: var(--cf-secondary); }
+  .cf-badge-accent { background: var(--cf-accent); color: #fff; }
+  .cf-badge-info { background: var(--cf-info); }
+  .cf-badge-dark { background: var(--cf-dark); color: var(--cf-light); }
+  .cf-badge-ghost { background: var(--cf-white); }
+
+  /* ===== INPUTS ===== */
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-5);
+  }
+  .cf-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-md);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    background: var(--cf-white);
+    box-shadow: var(--shadow-brutal);
+    outline: none;
+    transition: all 0.15s;
+  }
+  .cf-input:focus {
+    border-color: var(--cf-info);
+    box-shadow: 4px 4px 0 var(--cf-info);
+  }
+  .cf-input::placeholder {
+    color: var(--cf-gray-dark);
+    font-weight: 600;
+  }
+  .cf-label {
+    display: block;
+    font-weight: 800;
+    font-size: 0.85rem;
+    margin-bottom: var(--space-2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== COMPONENTS DEMO ===== */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-6);
+  }
+  .demo-box {
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    background: var(--cf-white);
+    box-shadow: var(--shadow-brutal-lg);
+  }
+  .demo-box h4 {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: var(--space-4);
+    color: var(--cf-gray-dark);
+  }
+
+  /* Plat Card */
+  .plat-card {
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--cf-white);
+    box-shadow: var(--shadow-brutal);
+  }
+  .plat-img {
+    height: 140px;
+    background: linear-gradient(135deg, var(--cf-primary), var(--cf-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    border-bottom: 3px solid var(--cf-dark);
+  }
+  .plat-body {
+    padding: var(--space-4);
+  }
+  .plat-title {
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+  }
+  .plat-desc {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cf-gray-dark);
+    margin-bottom: var(--space-3);
+    line-height: 1.4;
+  }
+  .plat-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: var(--space-3);
+  }
+  .plat-time { color: var(--cf-gray-dark); }
+  .plat-price { color: var(--cf-accent); font-size: 1rem; }
+
+  /* Notification */
+  .notif-ready {
+    background: var(--cf-secondary);
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-brutal-lg);
+    text-align: center;
+  }
+  .notif-ready h5 {
+    font-size: 1.2rem;
+    font-weight: 900;
+    margin-bottom: var(--space-2);
+  }
+  .notif-ready p {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: var(--space-4);
+  }
+
+  /* Facture */
+  .facture {
+    background: var(--cf-white);
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-brutal);
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .facture-header {
+    text-align: center;
+    border-bottom: 2px dashed var(--cf-gray);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .facture-header h6 {
+    font-weight: 900;
+    font-size: 1rem;
+  }
+  .facture-header span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--cf-gray-dark);
+  }
+  .facture-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--cf-gray);
+  }
+  .facture-total {
+    display: flex;
+    justify-content: space-between;
+    background: var(--cf-primary);
+    border: 2px solid var(--cf-dark);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-3);
+    font-weight: 900;
+    font-size: 1.1rem;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  .anim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-5);
+  }
+  .anim-box {
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    background: var(--cf-white);
+    box-shadow: var(--shadow-brutal);
+    text-align: center;
+  }
+  .anim-box h5 {
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin-bottom: var(--space-4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .anim-target {
+    display: inline-block;
+    padding: 12px 24px;
+    background: var(--cf-primary);
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-xl);
+    font-weight: 900;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-brutal);
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .anim-pulse { animation: pulse 1.5s ease-in-out infinite; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .anim-shake { animation: shake 0.5s ease-in-out infinite; }
+
+  @keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .anim-slide { animation: slideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate; }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .anim-spin {
+    width: 40px; height: 40px;
+    border: 4px solid var(--cf-dark);
+    border-top-color: var(--cf-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+  }
+
+  @keyframes press {
+    0%, 100% { transform: scale(1); box-shadow: var(--shadow-brutal); }
+    50% { transform: scale(0.94); box-shadow: 0 0 0 var(--cf-dark); }
+  }
+  .anim-press { animation: press 1.2s ease-in-out infinite; }
+
+  /* ===== ICONS ===== */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-4);
+  }
+  .icon-item {
+    border: 2px solid var(--cf-dark);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    text-align: center;
+    background: var(--cf-white);
+    box-shadow: var(--shadow-brutal);
+  }
+  .icon-emoji {
+    font-size: 2rem;
+    margin-bottom: var(--space-2);
+    display: block;
+  }
+  .icon-name {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--cf-gray-dark);
+  }
+  .icon-lucide {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--cf-accent);
+    margin-top: 2px;
+  }
+
+  /* ===== RULES ===== */
+  .rule-box {
+    background: var(--cf-white);
+    border: 3px solid var(--cf-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-brutal-lg);
+    margin-bottom: var(--space-5);
+  }
+  .rule-box h4 {
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin-bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rule-box ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .rule-box li {
+    padding: 8px 0;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-bottom: 1px dashed var(--cf-gray);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .rule-box li:last-child { border-bottom: none; }
+  .rule-box li span {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--cf-dark);
+    color: var(--cf-primary);
+    padding: 14px 24px;
+    border-radius: var(--radius-lg);
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.3);
+    border: 2px solid var(--cf-primary);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 700px) {
+    .sg-header-inner { flex-direction: column; align-items: flex-start; }
+    .sg-title { font-size: 1.5rem; }
+    .type-table th, .type-table td { padding: var(--space-3); font-size: 0.8rem; }
+    .demo-grid, .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="toast" id="toast">✅ Couleur copiée !</div>
+
+<!-- HEADER -->
+<header class="sg-header">
+  <div class="sg-header-inner">
+    <div>
+      <h1>🍲 Chakula Flow</h1>
+      <p>Living Styleguide — Référence visuelle unique</p>
+    </div>
+    <nav class="sg-nav">
+      <a href="#colors">Couleurs</a>
+      <a href="#typo">Typo</a>
+      <a href="#spacing">Spacing</a>
+      <a href="#buttons">Boutons</a>
+      <a href="#components">Composants</a>
+      <a href="#icons">Icônes</a>
+      <a href="#animations">Motion</a>
+      <a href="#rules">Règles</a>
+    </nav>
+  </div>
+</header>
+
+<!-- COLORS -->
+<section class="sg-section" id="colors">
+  <h2 class="sg-title">🎨 Palette</h2>
+  <p class="sg-subtitle">Clique sur une couleur pour copier le hex. Utilise les tokens CSS pour rester cohérent.</p>
+  <div class="color-grid">
+    <div class="color-card" onclick="copyColor('#EFFF00')">
+      <div class="color-swatch" style="background:#EFFF00"></div>
+      <div class="color-info">
+        <div class="color-name">Primary</div>
+        <div class="color-hex">#EFFF00 <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+    <div class="color-card" onclick="copyColor('#39FF14')">
+      <div class="color-swatch" style="background:#39FF14"></div>
+      <div class="color-info">
+        <div class="color-name">Secondary</div>
+        <div class="color-hex">#39FF14 <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+    <div class="color-card" onclick="copyColor('#FF006E')">
+      <div class="color-swatch" style="background:#FF006E"></div>
+      <div class="color-info">
+        <div class="color-name">Accent</div>
+        <div class="color-hex">#FF006E <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+    <div class="color-card" onclick="copyColor('#00F0FF')">
+      <div class="color-swatch" style="background:#00F0FF"></div>
+      <div class="color-info">
+        <div class="color-name">Info</div>
+        <div class="color-hex">#00F0FF <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+    <div class="color-card" onclick="copyColor('#0B0C0F')">
+      <div class="color-swatch" style="background:#0B0C0F"></div>
+      <div class="color-info">
+        <div class="color-name">Dark</div>
+        <div class="color-hex">#0B0C0F <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+    <div class="color-card" onclick="copyColor('#FAFAFA')">
+      <div class="color-swatch" style="background:#FAFAFA; border-bottom:2px solid #ddd;"></div>
+      <div class="color-info">
+        <div class="color-name">Light</div>
+        <div class="color-hex">#FAFAFA <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+    <div class="color-card" onclick="copyColor('#FFFFFF')">
+      <div class="color-swatch" style="background:#FFFFFF; border-bottom:2px solid #ddd;"></div>
+      <div class="color-info">
+        <div class="color-name">White</div>
+        <div class="color-hex">#FFFFFF <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+    <div class="color-card" onclick="copyColor('#E5E5E5')">
+      <div class="color-swatch" style="background:#E5E5E5"></div>
+      <div class="color-info">
+        <div class="color-name">Gray</div>
+        <div class="color-hex">#E5E5E5 <span class="copy-hint">📋 Cliquer pour copier</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:48px; font-size:1.2rem; font-weight:900; margin-bottom:16px;">États fonctionnels</h3>
+  <div class="badge-grid">
+    <div class="cf-badge cf-badge-info">📥 Commande reçue</div>
+    <div class="cf-badge cf-badge-primary">⏱ En préparation</div>
+    <div class="cf-badge cf-badge-secondary">✅ Plat prêt</div>
+    <div class="cf-badge cf-badge-accent">❌ Annulé</div>
+    <div class="cf-badge cf-badge-secondary">💳 Payé</div>
+    <div class="cf-badge cf-badge-primary">⏳ Attente paiement</div>
+  </div>
+</section>
+
+<!-- TYPOGRAPHY -->
+<section class="sg-section" id="typo">
+  <h2 class="sg-title">🔤 Typographie</h2>
+  <p class="sg-subtitle">Police : Inter (Google Fonts). Mono : JetBrains Mono. Jamais moins de 14px sur mobile.</p>
+  <table class="type-table">
+    <thead>
+      <tr>
+        <th>Rôle</th>
+        <th>Poids</th>
+        <th>Taille</th>
+        <th>Exemple</th>
+        <th>Token</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Display</td>
+        <td>900</td>
+        <td>32-48px</td>
+        <td><span class="type-sample" style="font-weight:900; font-size:32px;">Chakula Flow</span></td>
+        <td><span class="type-token">text-display</span></td>
+      </tr>
+      <tr>
+        <td>Heading</td>
+        <td>800</td>
+        <td>20-28px</td>
+        <td><span class="type-sample" style="font-weight:800; font-size:22px;">Poulet Braisé</span></td>
+        <td><span class="type-token">text-heading</span></td>
+      </tr>
+      <tr>
+        <td>Body</td>
+        <td>600</td>
+        <td>14-16px</td>
+        <td><span class="type-sample" style="font-weight:600; font-size:15px;">Mariné aux épices locales</span></td>
+        <td><span class="type-token">text-body</span></td>
+      </tr>
+      <tr>
+        <td>Caption</td>
+        <td>700</td>
+        <td>10-12px</td>
+        <td><span class="type-sample" style="font-weight:700; font-size:11px;">15 000 CDF • 20 min</span></td>
+        <td><span class="type-token">text-caption</span></td>
+      </tr>
+      <tr>
+        <td>Mono</td>
+        <td>700</td>
+        <td>12-14px</td>
+        <td><span class="type-sample" style="font-family:var(--font-mono); font-weight:700; font-size:13px;">CMD-042-KSH</span></td>
+        <td><span class="type-token">text-mono</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SPACING -->
+<section class="sg-section" id="spacing">
+  <h2 class="sg-title">📐 Spacing System</h2>
+  <p class="sg-subtitle">Base 4px. Utilise les tokens pour garder la cohérence verticale et horizontale.</p>
+  <div class="space-grid">
+    <div class="space-row">
+      <div class="space-label">space-1</div>
+      <div class="space-bar" style="width:4px;"></div>
+      <div class="space-val">4px</div>
+    </div>
+    <div class="space-row">
+      <div class="space-label">space-2</div>
+      <div class="space-bar" style="width:8px;"></div>
+      <div class="space-val">8px</div>
+    </div>
+    <div class="space-row">
+      <div class="space-label">space-3</div>
+      <div class="space-bar" style="width:12px;"></div>
+      <div class="space-val">12px</div>
+    </div>
+    <div class="space-row">
+      <div class="space-label">space-4</div>
+      <div class="space-bar" style="width:16px;"></div>
+      <div class="space-val">16px</div>
+    </div>
+    <div class="space-row">
+      <div class="space-label">space-5</div>
+      <div class="space-bar" style="width:24px;"></div>
+      <div class="space-val">24px</div>
+    </div>
+    <div class="space-row">
+      <div class="space-label">space-6</div>
+      <div class="space-bar" style="width:32px;"></div>
+      <div class="space-val">32px</div>
+    </div>
+    <div class="space-row">
+      <div class="space-label">space-7</div>
+      <div class="space-bar" style="width:48px;"></div>
+      <div class="space-val">48px</div>
+    </div>
+    <div class="space-row">
+      <div class="space-label">space-8</div>
+      <div class="space-bar" style="width:64px;"></div>
+      <div class="space-val">64px</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:40px; font-size:1.2rem; font-weight:900; margin-bottom:16px;">Border Radius</h3>
+  <div class="badge-grid">
+    <div class="cf-badge cf-badge-ghost">radius-sm : 8px (inputs)</div>
+    <div class="cf-badge cf-badge-ghost">radius-md : 16px (cards)</div>
+    <div class="cf-badge cf-badge-ghost">radius-lg : 24px (sections)</div>
+    <div class="cf-badge cf-badge-ghost">radius-xl : 50px (boutons, badges)</div>
+  </div>
+</section>
+
+<!-- BUTTONS -->
+<section class="sg-section" id="buttons">
+  <h2 class="sg-title">🔘 Boutons</h2>
+  <p class="sg-subtitle">Bordure 3px solid #0B0C0F. Shadow décalée 4px. Hover = translate(-2px, -2px).</p>
+  <div class="btn-grid">
+    <button class="cf-btn cf-btn-primary">Primary</button>
+    <button class="cf-btn cf-btn-secondary">Secondary</button>
+    <button class="cf-btn cf-btn-accent">Accent</button>
+    <button class="cf-btn cf-btn-info">Info</button>
+    <button class="cf-btn cf-btn-dark">Dark</button>
+    <button class="cf-btn cf-btn-ghost">Ghost</button>
+    <button class="cf-btn cf-btn-primary cf-btn-sm">Small</button>
+    <button class="cf-btn cf-btn-primary cf-btn-lg">Large Button</button>
+  </div>
+</section>
+
+<!-- CARDS -->
+<section class="sg-section" id="cards">
+  <h2 class="sg-title">🃏 Cards</h2>
+  <p class="sg-subtitle">Border 3px, radius 24px, shadow 8px 8px 0 #0B0C0F. Hover translate -4px.</p>
+  <div class="card-grid">
+    <div class="cf-card" style="background:var(--cf-primary);">
+      <h4>Card Primary</h4>
+      <p>Fond jaune néon pour les étapes importantes ou les highlights du menu.</p>
+    </div>
+    <div class="cf-card" style="background:var(--cf-secondary);">
+      <h4>Card Secondary</h4>
+      <p>Fond vert pour les confirmations, les succès, les étapes validées.</p>
+    </div>
+    <div class="cf-card" style="background:var(--cf-accent); color:#fff;">
+      <h4 style="color:#fff;">Card Accent</h4>
+      <p style="color:rgba(255,255,255,0.9);">Fond rose pour les alertes, les notifications urgentes, les prix.</p>
+    </div>
+    <div class="cf-card">
+      <h4>Card Default</h4>
+      <p>Fond blanc standard pour le contenu neutre : descriptions, infos, formulaires.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPONENTS -->
+<section class="sg-section" id="components">
+  <h2 class="sg-title">🧩 Composants Métier</h2>
+  <p class="sg-subtitle">Les vrais blocs de l'application : plat, notification, facture, input.</p>
+  <div class="demo-grid">
+
+    <!-- Plat Card -->
+    <div class="demo-box">
+      <h4>🍗 Carte Plat</h4>
+      <div class="plat-card">
+        <div class="plat-img">🍗</div>
+        <div class="plat-body">
+          <div class="plat-title">Poulet Braisé</div>
+          <div class="plat-desc">Mariné aux épices locales, servi avec frites et alloco</div>
+          <div class="plat-meta">
+            <span class="plat-time">⏱ 20 min</span>
+            <span class="plat-price">15 000 CDF</span>
+          </div>
+          <button class="cf-btn cf-btn-primary" style="width:100%; justify-content:center;">+ Ajouter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="demo-box">
+      <h4>🔔 Notification "Prêt"</h4>
+      <div class="notif-ready">
+        <h5>🔔 Commande #12</h5>
+        <p>Votre plat est PRÊT !</p>
+        <button class="cf-btn cf-btn-dark">Récupérer au comptoir</button>
+      </div>
+    </div>
+
+    <!-- Facture -->
+    <div class="demo-box">
+      <h4>🧾 Facture Digitale</h4>
+      <div class="facture">
+        <div class="facture-header">
+          <h6>🍲 Chakula Flow</h6>
+          <span>Table 4 — 06 Mai 2026</span>
+        </div>
+        <div class="facture-line"><span>1× Poulet Braisé</span><span>15 000</span></div>
+        <div class="facture-line"><span>2× Coca</span><span>4 000</span></div>
+        <div class="facture-line"><span>1× Alloc</span><span>3 000</span></div>
+        <div class="facture-line" style="border-bottom:2px dashed var(--cf-dark);"><span>TVA 16%</span><span>3 520</span></div>
+        <div class="facture-total"><span>TOTAL</span><span>25 520 CDF</span></div>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="demo-box">
+      <h4>📝 Inputs</h4>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <label class="cf-label">Nom du client</label>
+          <input class="cf-input" type="text" placeholder="Jean Dupont" />
+        </div>
+        <div>
+          <label class="cf-label">Numéro de table</label>
+          <input class="cf-input" type="number" placeholder="Ex: 4" />
+        </div>
+        <div>
+          <label class="cf-label">Note pour la cuisine</label>
+          <input class="cf-input" type="text" placeholder="Sans piment svp..." />
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ICONS -->
+<section class="sg-section" id="icons">
+  <h2 class="sg-title">🎯 Icônes</h2>
+  <p class="sg-subtitle">Set : Lucide (React) / lucide_icons (Flutter). Stroke 2.5px. Jamais de fill.</p>
+  <div class="icon-grid">
+    <div class="icon-item"><span class="icon-emoji">📋</span><div class="icon-name">Menu</div><div class="icon-lucide">Menu / Grid3x3</div></div>
+    <div class="icon-item"><span class="icon-emoji">➕</span><div class="icon-name">Ajouter</div><div class="icon-lucide">PlusCircle</div></div>
+    <div class="icon-item"><span class="icon-emoji">➖</span><div class="icon-name">Retirer</div><div class="icon-lucide">MinusCircle</div></div>
+    <div class="icon-item"><span class="icon-emoji">🛍️</span><div class="icon-name">Panier</div><div class="icon-lucide">ShoppingBag</div></div>
+    <div class="icon-item"><span class="icon-emoji">⏱️</span><div class="icon-name">Temps</div><div class="icon-lucide">Clock</div></div>
+    <div class="icon-item"><span class="icon-emoji">🔔</span><div class="icon-name">Notification</div><div class="icon-lucide">Bell</div></div>
+    <div class="icon-item"><span class="icon-emoji">✅</span><div class="icon-name">Plat prêt</div><div class="icon-lucide">CheckCircle2</div></div>
+    <div class="icon-item"><span class="icon-emoji">💳</span><div class="icon-name">Paiement</div><div class="icon-lucide">CreditCard</div></div>
+    <div class="icon-item"><span class="icon-emoji">📱</span><div class="icon-name">QR Code</div><div class="icon-lucide">QrCode</div></div>
+    <div class="icon-item"><span class="icon-emoji">🪑</span><div class="icon-name">Table</div><div class="icon-lucide">Armchair</div></div>
+    <div class="icon-item"><span class="icon-emoji">🏍️</span><div class="icon-name">Livraison</div><div class="icon-lucide">Truck</div></div>
+    <div class="icon-item"><span class="icon-emoji">📦</span><div class="icon-name">À emporter</div><div class="icon-lucide">Package</div></div>
+  </div>
+</section>
+
+<!-- ANIMATIONS -->
+<section class="sg-section" id="animations">
+  <h2 class="sg-title">✨ Motion</h2>
+  <p class="sg-subtitle">Animations CSS prêtes à copier. Durées courtes, easing spring pour les apparaîtions.</p>
+  <div class="anim-grid">
+    <div class="anim-box">
+      <h5>Pulse</h5>
+      <div class="anim-target anim-pulse">Plat Prêt</div>
+      <p style="font-size:0.75rem; color:#888; margin-top:12px; font-weight:600;">Notification temps réel</p>
+    </div>
+    <div class="anim-box">
+      <h5>Shake</h5>
+      <div class="anim-target anim-shake">Alerte !</div>
+      <p style="font-size:0.75rem; color:#888; margin-top:12px; font-weight:600;">Commande urgente</p>
+    </div>
+    <div class="anim-box">
+      <h5>Slide In</h5>
+      <div class="anim-target anim-slide">Nouveau</div>
+      <p style="font-size:0.75rem; color:#888; margin-top:12px; font-weight:600;">Apparition card</p>
+    </div>
+    <div class="anim-box">
+      <h5>Spin</h5>
+      <div class="anim-spin"></div>
+      <p style="font-size:0.75rem; color:#888; margin-top:12px; font-weight:600;">Chargement</p>
+    </div>
+    <div class="anim-box">
+      <h5>Press</h5>
+      <div class="anim-target anim-press">Appuyer</div>
+      <p style="font-size:0.75rem; color:#888; margin-top:12px; font-weight:600;">Feedback bouton</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:48px; font-size:1.2rem; font-weight:900; margin-bottom:16px;">Keyframes CSS</h3>
+  <div style="background:#0B0C0F; color:#39FF14; padding:24px; border-radius:16px; font-family:'JetBrains Mono', monospace; font-size:0.85rem; line-height:1.6; overflow-x:auto; border:3px solid #333;">
+<pre>/* Pulse */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Shake */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Slide In */
+@keyframes slideIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Spin */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Press */
+@keyframes press {
+  0%, 100% { transform: scale(1); box-shadow: 4px 4px 0 #0B0C0F; }
+  50% { transform: scale(0.94); box-shadow: 0 0 0 #0B0C0F; }
+}</pre>
+  </div>
+</section>
+
+<!-- RULES -->
+<section class="sg-section" id="rules">
+  <h2 class="sg-title">📏 Règles & Contraintes</h2>
+  <p class="sg-subtitle">Spécificités RDC, accessibilité, responsive. À respecter sans exception.</p>
+
+  <div class="rule-box">
+    <h4>🌍 Contexte RDC / Afrique</h4>
+    <ul>
+      <li><span>📶</span> <strong>Mode hors ligne obligatoire</strong> — Bannière jaune si pas de connexion. Commandes mises en file d'attente.</li>
+      <li><span>🖼️</span> <strong>Images compressées</strong> — WebP max 150KB par plat. Fallback texte si image non chargée.</li>
+      <li><span>🔋</span> <strong>Économie batterie</strong> — Pas d'animations infinies en arrière-plan. Animations CSS uniquement.</li>
+      <li><span>📱</span> <strong>Écrans bas de gamme</strong> — Minimum 14px sur mobile. Touch target 48×48px minimum.</li>
+      <li><span>💰</span> <strong>Paiement mobile</strong> — MPesa, Airtel Money, Orange Money. USSD fallback si API indispo.</li>
+    </ul>
+  </div>
+
+  <div class="rule-box">
+    <h4>♿ Accessibilité</h4>
+    <ul>
+      <li><span>👁️</span> <strong>Contraste minimum 4.5:1</strong> — Vérifier avec WebAIM Contrast Checker avant chaque fond coloré.</li>
+      <li><span>👆</span> <strong>Pas de hover-only</strong> — Toute info au hover doit être visible au tap (mobile first).</li>
+      <li><span>🔊</span> <strong>Feedback sonore optionnel</strong> — "Ding" pour plat prêt, "swoosh" pour commande envoyée. Bouton mute.</li>
+      <li><span>🌙</span> <strong>Mode cuisine sombre</strong> — Fond très sombre, texte fluorescent. Économise OLED, réduit fatigue en cuisine chaude.</li>
+      <li><span>📝</span> <strong>Numéros de commande lisibles</strong> — JetBrains Mono, 14px minimum. Pas de serif.</li>
+    </ul>
+  </div>
+
+  <div class="rule-box">
+    <h4>📐 Responsive</h4>
+    <ul>
+      <li><span>📱</span> <strong>Mobile &lt; 480px</strong> — App Flutter, client en salle. 1 colonne, boutons pleine largeur.</li>
+      <li><span>📟</span> <strong>Tablet 481-900px</strong> — Tablette serveur, écran cuisine. 2 colonnes, sidebar fixe.</li>
+      <li><span>🖥️</span> <strong>Desktop &gt; 900px</strong> — Dashboard admin, analytics. Multi-colonnes, drag & drop autorisé.</li>
+      <li><span>🔄</span> <strong>Pas de zoom forcé</strong> — `user-scalable=yes` sur le web. Le serveur/admin doit pouvoir zoomer.</li>
+    </ul>
+  </div>
+
+  <div class="rule-box">
+    <h4>🎨 Interdictions</h4>
+    <ul>
+      <li><span>🚫</span> <strong>Pas de gradients complexes</strong> — Uniquement solides ou bicolores linéaires (jaune→vert).</li>
+      <li><span>🚫</span> <strong>Pas de blur / backdrop-filter sur mobile</strong> — Trop lourd pour les vieux téléphones.</li>
+      <li><span>🚫</span> <strong>Pas de rouge pur (#FF0000)</strong> — Utilise Accent (#FF006E) pour les erreurs.</li>
+      <li><span>🚫</span> <strong>Pas de bordures grises</strong> — Toujours #0B0C0F pour les bordures (style brutal).</li>
+      <li><span>🚫</span> <strong>Pas de fonts système par défaut</strong> — Toujours charger Inter. Fallback system-ui si offline.</li>
+    </ul>
+  </div>
+</section>
+
+<footer style="text-align:center; padding:48px 24px; background:var(--cf-dark); color:var(--cf-gray-dark); font-weight:700; font-size:0.85rem;">
+  🍲 Chakula Flow — Living Styleguide v1.0 — PATER LABS — 2026
+</footer>
+
+<script>
+function copyColor(hex) {
+  navigator.clipboard.writeText(hex).then(() => {
+    const toast = document.getElementById('toast');
+    toast.textContent = '✅ ' + hex + ' copié !';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+</script>
+
+</body>
+</html>

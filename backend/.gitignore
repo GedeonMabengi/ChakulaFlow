@@ -1,0 +1,59 @@
+# Laravel
+/vendor
+/public/build
+/public/storage
+/storage/*.key
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*.php
+/storage/logs/*.log
+/storage/app/public/*
+.phpunit.result.cache
+.env
+.env.backup
+.env.production
+php_errors.log
+auth.json
+
+# Node / JS
+node_modules
+npm-debug.log
+yarn-error.log
+.pnpm-debug.log
+dist
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Android (Root Level entries for Application folder)
+Application/.gradle/
+Application/build/
+Application/app/build/
+Application/local.properties
+Application/*.iml
+Application/.idea/
+
+# OS Specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+
+# Testing
+/tests/Feature/ExampleTest.php
+/tests/Unit/ExampleTest.php
+
