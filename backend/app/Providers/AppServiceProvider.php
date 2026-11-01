@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Token Bearer Sanctum partout : `$request->user()` marche aussi sur les routes publiques (auth optionnelle).
+        Auth::shouldUse('sanctum');
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
