@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(node --version)",
+      "PowerShell(npm --version)",
+      "PowerShell(python --version)",
+      "Bash(node \"C:/Users/JUSTAR~1/AppData/Local/Temp/claude/d--code-ChakulaFlow/9e9b2db7-000a-46c5-976b-cbc4b5b06fb5/scratchpad/bell.js\" \"D:/code/ChakulaFlow/mobile/assets/sounds/bell.wav\")",
+      "PowerShell(git add README.md mobile/src/components/TablePicker.tsx mobile/src/components/admin/TableQr.tsx mobile/src/lib/invoice.ts mobile/src/lib/data.ts mobile/src/ui.tsx mobile/app/waiter/new.tsx \"mobile/app/waiter/order/[id].tsx\")",
+      "PowerShell($p = Get-Content mobile/node_modules/expo-file-system/package.json -Raw | ConvertFrom-Json; $p.version; $p.exports | ConvertTo-Json -Depth 5; Get-ChildItem mobile/node_modules/expo-file-system -Name; Get-ChildItem mobile/node_modules/expo-file-system/src -Name -ErrorAction SilentlyContinue | Select-String legacy)",
+      "PowerShell(node \"C:\\\\Users\\\\JUSTAR~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--code-ChakulaFlow\\\\9e9b2db7-000a-46c5-976b-cbc4b5b06fb5\\\\scratchpad\\\\check-imports.js\" \"D:\\\\code\\\\ChakulaFlow\\\\mobile\")",
+      "PowerShell(cd D:\\\\code\\\\ChakulaFlow\\\\mobile; Get-ChildItem node_modules -Directory | ForEach-Object { if \\($_.Name.StartsWith\\('@'\\)\\) { Get-ChildItem $_.FullName -Directory } else { $_ } } | ForEach-Object { $f = Join-Path $_.FullName 'package.json'; if \\(Test-Path $f\\) { $j = Get-Content $f -Raw | ConvertFrom-Json; foreach \\($k in 'dependencies','peerDependencies'\\) { $d = $j.$k; if \\($d -and $d.'expo-asset'\\) { \"$\\($j.name\\)@$\\($j.version\\) $k expo-asset=$\\($d.'expo-asset'\\)\" } } } })"
+    ]
+  }
+}
