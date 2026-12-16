@@ -147,7 +147,8 @@ class OrderEngine
     {
         return DB::table('payments')->insertGetId([
             'order_id' => $orderId, 'method' => $method, 'provider' => $provider, 'status' => $status, 'amount' => $amount,
-            'reference' => 'TX'.strtoupper(Str::random(8)),
+            'reference' => 'TX'.strtoupper(Str::random(24)),
+            'currency' => Settings::get()['currencyCode'],
             'amount_received' => $cash['amountReceived'] ?? null, 'change_due' => $cash['change'] ?? null,
             'created_at' => now(),
         ]);
@@ -230,11 +231,14 @@ class OrderEngine
     public static function confirmPayment(int $paymentId, ?User $actor = null, string $notifType = 'new_order'): int
     {
         return DB::transaction(function () use ($paymentId, $actor, $notifType) {
+            $initial = DB::table('payments')->find($paymentId) ?? abort(404, 'Paiement introuvable.');
+            // Même ordre de verrouillage que startOnlinePayment/cancelOrder : commande, puis paiement.
+            $o = DB::table('orders')->where('id', $initial->order_id)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             $p = DB::table('payments')->lockForUpdate()->find($paymentId) ?? abort(404, 'Paiement introuvable.');
-            if ($p->status === 'success') {
+            if (in_array($p->status, ['success', 'refunded'], true)) {
                 return $p->order_id; // webhook + polling
             }
-            $o = Views::orderRow($p->order_id);
             DB::table('payments')->where('id', $p->id)->update(['status' => 'success']);
             if ($o->status !== 'pending_payment') {
                 // ponytail: double paiement / commande annulée entre-temps -> alerte admin, remboursement manuel
@@ -315,7 +319,8 @@ class OrderEngine
     public static function addItems(int $orderId, array $b, User $actor): int
     {
         return DB::transaction(function () use ($orderId, $b, $actor) {
-            $o = Views::orderRow($orderId);
+            $o = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             if (! $o->paid_at || ! in_array($o->status, ['received', 'preparing', 'ready'], true)) {
                 abort(409, "On ne peut plus ajouter d'articles à cette commande.");
             }
@@ -344,7 +349,8 @@ class OrderEngine
     public static function startOrder(int $orderId, User $actor): int
     {
         return DB::transaction(function () use ($orderId, $actor) {
-            $o = Views::orderRow($orderId);
+            $o = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             if ($o->status === 'preparing') {
                 abort(409, 'La préparation a déjà commencé.');
             }
@@ -361,7 +367,8 @@ class OrderEngine
     public static function readyOrder(int $orderId, User $actor): int
     {
         return DB::transaction(function () use ($orderId, $actor) {
-            $o = Views::orderRow($orderId);
+            $o = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             if ($o->status === 'ready') {
                 abort(409, 'Cette commande est déjà prête.');
             }
@@ -382,7 +389,8 @@ class OrderEngine
     public static function serveOrder(int $orderId, User $actor): int
     {
         return DB::transaction(function () use ($orderId, $actor) {
-            $o = Views::orderRow($orderId);
+            $o = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             if ($o->status !== 'ready' || ! $o->paid_at) {
                 abort(409, self::NOT_SERVABLE[$o->status] ?? "Cette commande n'est pas payée.");
             }
@@ -398,7 +406,8 @@ class OrderEngine
     {
         return DB::transaction(function () use ($orderId, $reason, $actor) {
             $why = self::text($reason, 200, "Indiquez la raison de l'annulation.");
-            $o = Views::orderRow($orderId);
+            $o = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             if ($o->status === 'served') {
                 abort(409, 'Une commande servie ne peut pas être annulée.');
             }
@@ -423,7 +432,8 @@ class OrderEngine
     public static function changeTable(int $orderId, mixed $tableNumber, ?User $actor): int
     {
         return DB::transaction(function () use ($orderId, $tableNumber, $actor) {
-            $o = Views::orderRow($orderId);
+            $o = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             if (in_array($o->status, ['served', 'cancelled'], true)) {
                 abort(409, 'Impossible de changer de table : la commande est servie ou annulée.');
             }
@@ -450,7 +460,8 @@ class OrderEngine
     {
         return DB::transaction(function () use ($orderId, $orderItemId, $message, $actor) {
             $msg = self::text($message, 200, 'Décrivez le problème.');
-            $o = Views::orderRow($orderId);
+            $o = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first()
+                ?? abort(404, 'Commande introuvable.');
             if (! in_array($o->status, ['received', 'preparing', 'ready'], true)) {
                 abort(409, "Cette commande n'est plus en cuisine.");
             }

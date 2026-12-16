@@ -10,7 +10,7 @@ import { date, methodLabel, orderNo, time } from '@/lib/format';
 import { downloadInvoice } from '@/lib/invoice';
 import { local } from '@/lib/storage';
 import {
-  alertError, Button, Card, Empty, Header, KeyValue, Notice, Screen, Section, StatusPill, T, useToast,
+  alertError, Button, Card, Empty, Header, KeyValue, Loading, Notice, Screen, Section, StatusPill, T, useToast,
 } from '@/ui';
 import { space } from '@/theme';
 
@@ -25,14 +25,15 @@ export default function OrderScreen() {
   const o = q.data;
 
   if (!o) {
+    if (q.loading) return <Screen><Header back title="Commande" /><Loading /></Screen>;
     return (
       <Screen>
         <Header back title="Commande" />
         <Empty
           icon="search"
           title={q.error ?? 'Commande introuvable.'}
-          message="Ce code ne correspond à aucune commande sur cet appareil."
-          action={<Button title="Voir le menu" full={false} onPress={() => router.replace('/')} />}
+          message="Vérifiez le code de votre commande ou réessayez le chargement."
+          action={<Button title="Réessayer" full={false} onPress={q.refresh} />}
         />
       </Screen>
     );

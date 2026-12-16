@@ -48,18 +48,28 @@ class StaffController extends Controller
                 $q->where(fn ($w) => $w->where('o.customer_name', 'like', "%{$s}%")->orWhere('o.customer_phone', 'like', "%{$s}%"));
             }
         }
-        if ($date = $r->query('date')) {
-            $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? CarbonImmutable::createFromFormat('!Y-m-d', $date) : null;
-            $d ?: abort(400, 'Date invalide (format AAAA-MM-JJ).');
+        if (($date = $r->query('date')) !== null) {
+            if (! is_string($date) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                abort(400, 'Date invalide (format AAAA-MM-JJ).');
+            }
+            try {
+                $d = CarbonImmutable::createFromFormat('!Y-m-d', $date);
+            } catch (\Throwable) {
+                abort(400, 'Date invalide (format AAAA-MM-JJ).');
+            }
+            if (! $d || $d->format('Y-m-d') !== $date) {
+                abort(400, 'Date invalide (format AAAA-MM-JJ).');
+            }
             $q->where('o.created_at', '>=', $d)->where('o.created_at', '<', $d->addDay());
         }
         foreach (['tableNumber' => 'o.table_number', 'waiterId' => 'o.waiter_id'] as $param => $col) {
-            if ($v = $r->query($param)) {
-                ctype_digit((string) $v) && $v > 0 || abort(400, 'Identifiant invalide.');
+            if (($v = $r->query($param)) !== null) {
+                is_string($v) && ctype_digit($v) && $v > 0 || abort(400, 'Identifiant invalide.');
                 $q->where($col, (int) $v);
             }
         }
         if ($method = $r->query('method')) {
+            in_array($method, ['cash', 'other', 'mobile_money', 'card'], true) || abort(400, 'Moyen de paiement invalide.');
             $q->whereExists(fn ($e) => $e->from('payments as py')->whereColumn('py.order_id', 'o.id')
                 ->where('py.method', (string) $method)->whereIn('py.status', ['success', 'refunded']));
         }
@@ -129,6 +139,11 @@ class StaffController extends Controller
 
     public function notifications(Request $r)
     {
-        return E::notifications($r->user()->role, $r->query('since'));
+        $since = $r->query('since');
+        if ($since !== null && ! is_string($since)) {
+            abort(400, 'Paramètre « since » invalide.');
+        }
+
+        return E::notifications($r->user()->role, $since);
     }
 }

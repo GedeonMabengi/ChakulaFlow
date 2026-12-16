@@ -21,6 +21,51 @@ class StaffKitchenFlowTest extends TestCase
         return $this->withToken($u->createToken('t')->plainTextToken);
     }
 
+    public function test_additions_table_changes_issues_and_cancellation_keep_stock_consistent(): void
+    {
+        DB::table('dining_tables')->insert([
+            ['number' => 1, 'qr_token' => 'tok1'],
+            ['number' => 2, 'qr_token' => 'tok2'],
+        ]);
+        $cat = DB::table('categories')->insertGetId(['name' => 'Plats']);
+        $item = DB::table('items')->insertGetId(['category_id' => $cat, 'name' => 'Poulet', 'description' => '', 'price' => 1000, 'stock' => 10]);
+        $body = ['items' => [['itemId' => $item, 'quantity' => 2]], 'tableNumber' => 1, 'payment' => ['method' => 'cash', 'amountReceived' => 100]];
+        $this->as('waiter')->postJson('/orders/assisted', $body)->assertBadRequest();
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $body['payment']['amountReceived'] = 3000;
+        $order = $this->as('waiter')->postJson('/orders/assisted', $body)->assertCreated()->json();
+        $path = '/orders/'.$order['id'];
+        $this->as('waiter')->getJson('/orders?source=assisted&tableNumber=1&method=cash')->assertJsonPath('0.id', $order['id']);
+        $this->as('waiter')->postJson($path.'/table', ['tableNumber' => 2])->assertOk()->assertJsonPath('code', $order['code']);
+        $this->as('kitchen')->getJson('/notifications')->assertOk()->assertJsonPath('0.type', 'table_changed');
+        $this->as('kitchen')->postJson('/kitchen/orders/'.$order['id'].'/items/'.$order['items'][0]['id'].'/issue', ['message' => 'Accompagnement indisponible'])->assertOk()->assertJsonPath('items.0.issue', 'Accompagnement indisponible');
+        $this->as('kitchen')->postJson('/kitchen/orders/'.$order['id'].'/start')->assertOk();
+        $this->as('kitchen')->postJson('/kitchen/orders/'.$order['id'].'/ready')->assertOk();
+        $this->as('waiter')->postJson($path.'/items', ['items' => [['itemId' => $item, 'quantity' => 1]], 'payment' => ['method' => 'cash', 'amountReceived' => 1200]])
+            ->assertOk()->assertJsonPath('status', 'preparing')->assertJsonPath('readyAt', null)->assertJsonPath('total', 3540);
+        $this->assertSame(7, (int) DB::table('items')->where('id', $item)->value('stock'));
+        $this->assertSame(3540, (int) DB::table('invoices')->where('order_id', $order['id'])->value('total'));
+        $this->as('admin')->postJson($path.'/cancel', ['reason' => 'Client parti'])->assertOk()->assertJsonPath('status', 'cancelled');
+        $this->assertSame(10, (int) DB::table('items')->where('id', $item)->value('stock'));
+        $this->as('admin')->postJson($path.'/cancel', ['reason' => 'Doublon'])->assertConflict();
+        $this->assertSame(10, (int) DB::table('items')->where('id', $item)->value('stock'));
+        $this->as('waiter')->postJson('/orders/scan', ['payload' => 'chakulaflow://order/'.$order['code'].'?r=chakula-main'])->assertJsonPath('result', 'cancelled');
+        $this->as('kitchen')->getJson('/kitchen/orders/'.$order['id'])->assertNotFound();
+    }
+
+    public function test_invalid_filters_return_client_errors_and_clients_cannot_access_staff_routes(): void
+    {
+        foreach (['date=2026-02-30', 'date[]=2026-01-01', 'tableNumber=0', 'waiterId[]=1', 'method=inconnu', 'status=inconnu', 'source=inconnue'] as $query) {
+            $this->as('waiter')->getJson('/orders?'.$query)->assertBadRequest();
+        }
+        $this->as('waiter')->getJson('/notifications?since[]=invalid')->assertBadRequest();
+        $this->as('waiter')->getJson('/notifications?since=invalid')->assertBadRequest();
+        $this->as('client')->getJson('/orders')->assertForbidden();
+        $this->as('client')->getJson('/kitchen/orders')->assertForbidden();
+        $this->as('waiter')->getJson('/kitchen/orders')->assertForbidden();
+    }
+
     public function test_assisted_order_goes_through_kitchen_and_is_served(): void
     {
         DB::table('dining_tables')->insert(['number' => 1, 'qr_token' => 'tok1']);

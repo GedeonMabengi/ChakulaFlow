@@ -7,6 +7,7 @@ import { useNotificationFeed } from '../lib/data';
 import { ago } from '../lib/format';
 import { useAuth } from '../lib/session';
 import { local } from '../lib/storage';
+import { storageKey } from '../lib/config';
 import type { AppNotification, NotificationType, Role } from '../lib/types';
 import { Empty, IconButton, IconName, Loading, Sheet, T } from '../ui';
 import { color, space } from '../theme';
@@ -34,13 +35,14 @@ const notifIcon: Record<NotificationType, IconName> = {
  */
 export function useNotifications(onNew?: (fresh: AppNotification[]) => void) {
   const { user } = useAuth();
-  const key = `chakula.notif.seen.${user?.id ?? 0}`;
+  const key = storageKey(`notif.seen.${user?.id ?? 0}`);
   const [seenAt, setSeenAt] = useState<string | null>(null);
   const newest = useRef<string | null>(null);
   const onNewRef = useRef(onNew);
   onNewRef.current = onNew;
 
   useEffect(() => { local.get<string | null>(key, null).then(setSeenAt); }, [key]);
+  useEffect(() => { newest.current = null; }, [key]);
 
   const q = useNotificationFeed();
 

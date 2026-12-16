@@ -1,8 +1,9 @@
-// Paiement (simulé en phase locale) : le store reste la seule source de vérité (« confirmé » uniquement si order.paidAt).
+// Le serveur (ou le store local en démo) reste la source de vérité : payé uniquement si order.paidAt.
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { api, useOrderByCode } from '@/lib/data';
 import { money, orderNo } from '@/lib/format';
 import { useRestaurant } from '@/lib/session';
@@ -13,7 +14,7 @@ import {
 import { color, font, radius, space } from '@/theme';
 
 /** Le succès n'est pas une phase : il se déduit de `order.paidAt` (réactif). */
-type Phase = 'choose' | 'demo' | 'failed' | 'cancelled';
+type Phase = 'choose' | 'demo' | 'waiting' | 'failed' | 'cancelled';
 type OnlineMethod = Extract<PaymentMethod, 'mobile_money' | 'card'>;
 
 const METHODS: { key: OnlineMethod; label: string; hint: string; icon: IconName }[] = [
@@ -28,6 +29,7 @@ export default function PayScreen() {
   const [phase, setPhase] = useState<Phase>('choose');
   const [method, setMethod] = useState<OnlineMethod | null>(null);
   const [paymentId, setPaymentId] = useState<number | null>(null);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState<'pay' | 'success' | 'failed' | 'cancel' | null>(null);
   const arrived = useRef(false);
   const order = q.data;
@@ -51,9 +53,15 @@ export default function PayScreen() {
     arrived.current = true;
     if (!order.paidAt && order.payment?.status === 'pending') {
       setPaymentId(order.payment.id);
-      setPhase('demo');
+      setPhase(settings.demoPayments ? 'demo' : 'waiting');
     }
-  }, [order]);
+  }, [order, settings.demoPayments]);
+
+  useEffect(() => {
+    if (phase !== 'waiting' || order?.payment?.id !== paymentId) return;
+    if (order.payment.status === 'failed') setPhase('failed');
+    if (order.payment.status === 'cancelled') setPhase('cancelled');
+  }, [phase, order?.payment?.id, order?.payment?.status, paymentId]);
 
   // Succès : redirection automatique vers le suivi.
   useEffect(() => {
@@ -66,10 +74,18 @@ export default function PayScreen() {
     if (!chosen) return;
     setBusy('pay');
     try {
-      // Phase locale : jamais de page prestataire (checkoutUrl null) -> simulation.
       const r = await api.payOrder(code, chosen);
       setPaymentId(r.paymentId);
-      setPhase('demo');
+      setCheckoutUrl(r.checkoutUrl);
+      if (r.checkoutUrl) {
+        setPhase('waiting');
+        await WebBrowser.openBrowserAsync(r.checkoutUrl);
+        q.refresh();
+      } else if (settings.demoPayments) {
+        setPhase('demo');
+      } else {
+        throw new Error('Le lien de paiement est indisponible. Réessayez.');
+      }
     } catch (e) {
       alertError(e);
     } finally {
@@ -103,19 +119,20 @@ export default function PayScreen() {
     }
   };
 
-  const retry = () => { setPaymentId(null); setPhase('choose'); };
+  const retry = () => { setPaymentId(null); setCheckoutUrl(null); setPhase('choose'); };
 
   // ── Rendu ──────────────────────────────────────────────
 
   if (!order) {
+    if (q.loading) return <Screen><Header back title="Paiement" /><Loading /></Screen>;
     return (
       <Screen>
         <Header back title="Paiement" />
         <Empty
           icon="search"
           title={q.error ?? 'Commande introuvable.'}
-          message="Ce code ne correspond à aucune commande sur cet appareil."
-          action={<Button title="Voir le menu" full={false} onPress={() => router.replace('/')} />}
+          message="Vérifiez le code de votre commande ou réessayez le chargement."
+          action={<Button title="Réessayer" full={false} onPress={q.refresh} />}
         />
       </Screen>
     );
@@ -191,7 +208,21 @@ export default function PayScreen() {
         >
           <Button title="Voir ma commande" icon="arrow-right" onPress={() => router.replace(`/order/${code}`)} />
         </Panel>
-      ) : phase === 'demo' ? (
+      ) : phase === 'waiting' ? (
+        <Panel
+          visual={<Badge icon="clock" fg={color.inkSoft} bg={color.surfaceAlt} />}
+          title="Vérification du paiement"
+          message="Terminez votre paiement dans la page ouverte. Votre commande sera confirmée après vérification par le restaurant."
+        >
+          {q.error ? <Notice tone="warning" title="Vérification momentanément indisponible" message={q.error} /> : null}
+          <Button title="Vérifier maintenant" icon="refresh-cw" loading={q.refreshing} onPress={q.refresh} />
+          {checkoutUrl ? <Button title="Ouvrir la page de paiement" variant="secondary" disabled={busy !== null} onPress={async () => {
+            try { await WebBrowser.openBrowserAsync(checkoutUrl); q.refresh(); } catch (e) { alertError(e); }
+          }} /> : null}
+          <Button title="Changer de méthode" variant="ghost" onPress={retry} />
+          <TextLink title="Voir ma commande" onPress={() => router.replace(`/order/${code}`)} />
+        </Panel>
+      ) : phase === 'demo' && settings.demoPayments ? (
         <View>
           <Notice
             tone="info"

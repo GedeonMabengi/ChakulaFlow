@@ -1,51 +1,22 @@
-// Contrat HTTP : chaque fonction = un endpoint que `server/` implémente à l'identique.
+// Contrat HTTP consommé par le backend Laravel (`backend/routes/api.php`).
 // Auth : en-tête `Authorization: Bearer <token>` (optionnel pour les routes publiques).
 // Erreurs : statut HTTP != 2xx avec corps `{ error: string }` (message FR lisible) -> ApiError.
-import Constants from 'expo-constants';
+import { API_URL } from './config';
+import { ApiError, createHttpClient, type Query } from './http-client';
+export { API_URL } from './config';
+export { ApiError } from './http-client';
 import type {
   AppNotification, CartLine, Category, Dashboard, DiningTable, Invoice, InvoiceDoc, KitchenOrder,
   MenuItem, Order, OrderStatus, OrderSource, Payment, PaymentMethod, PaymentStatus, PublicSettings,
   ReportPeriod, Reports, Role, ScanResult, Settings, StockMovement, StockMovementType, User,
 } from './types';
 
-export const API_URL: string =
-  process.env.EXPO_PUBLIC_API_URL ?? (Constants.expoConfig?.extra?.apiUrl as string) ?? 'http://localhost:4000';
-
-export class ApiError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
-
 let token: string | null = null;
-export const setApiToken = (t: string | null) => { token = t; };
+let onUnauthorized: (token: string) => void = () => {};
+export const setApiToken = (value: string | null) => { token = value; };
+export const onApiUnauthorized = (callback: (token: string) => void) => { onUnauthorized = callback; };
 
-type Query = Record<string, string | number | boolean | undefined | null>;
-
-async function req<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
-  const qs = query
-    ? Object.entries(query)
-        .filter(([, v]) => v !== undefined && v !== null && v !== '')
-        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
-        .join('&')
-    : '';
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}${path}${qs ? `?${qs}` : ''}`, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError(0, 'Connexion au serveur impossible. Vérifiez votre réseau.');
-  }
-  const data = res.status === 204 ? null : await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'Une erreur est survenue.');
-  return data as T;
-}
+const req = createHttpClient({ url: API_URL, getToken: () => token, unauthorized: (sent) => onUnauthorized(sent) });
 
 const get = <T>(p: string, q?: Query) => req<T>('GET', p, undefined, q);
 const post = <T>(p: string, b?: unknown) => req<T>('POST', p, b ?? {});

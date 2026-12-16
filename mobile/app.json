@@ -49,7 +49,6 @@
       "typedRoutes": false
     },
     "extra": {
-      "apiUrl": "http://localhost:4000",
       "router": {},
       "eas": {
         "projectId": "582e0d0f-8397-4c16-b053-e7be362b2f29"

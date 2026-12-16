@@ -28,11 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Vide = mode démo (paiement simulé). Branché au lot L4.
+    // Checkout v2 : apikey + site_id activent le mode réel ; secret_key obligatoire pour son utilisation.
     'cinetpay' => [
         'apikey' => env('CINETPAY_APIKEY'),
         'site_id' => env('CINETPAY_SITE_ID'),
         'secret_key' => env('CINETPAY_SECRET_KEY'),
+        'customer_city' => env('CINETPAY_CUSTOMER_CITY', 'Kinshasa'),
+        'customer_country' => env('CINETPAY_CUSTOMER_COUNTRY', 'CD'),
     ],
 
     'slack' => [

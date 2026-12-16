@@ -1,14 +1,14 @@
 // Session utilisateur, réglages publics du restaurant, panier discret.
-// Phase locale : la session vit dans le store partagé (`@/lib/data`), persistée sur l'appareil.
+// La couche data choisit la session locale ou le jeton Sanctum du backend.
 import React, { createContext, useContext, useMemo, useState } from 'react';
-import { api, useCurrentUser, usePublicSettings } from './data';
+import { api, useAuthReady, useCurrentUser, usePublicSettings } from './data';
 import type { MenuItem, PublicSettings, Role, User } from './types';
 
 // ── Session ───────────────────────────────────────────────
 
 type Auth = {
   user: User | null;
-  /** Toujours vrai : la racine attend l'hydratation du store avant d'afficher un écran. */
+  /** La session persistée a été restaurée avant d'ouvrir les espaces protégés. */
   ready: boolean;
   login: (identifier: string, password: string) => Promise<User>;
   register: (b: { name: string; phone?: string; email?: string; password: string }) => Promise<User>;
@@ -17,13 +17,14 @@ type Auth = {
 
 export function useAuth(): Auth {
   const user = useCurrentUser();
+  const ready = useAuthReady();
   return useMemo(() => ({
     user,
-    ready: true,
+    ready,
     login: async (identifier, password) => (await api.login(identifier, password)).user,
     register: async (b) => (await api.register(b)).user,
     logout: async () => { await api.logout(); },
-  }), [user]);
+  }), [user, ready]);
 }
 
 /** Route d'accueil selon le rôle. */
@@ -34,8 +35,9 @@ export const homeFor = (role: Role) =>
 
 /** Réglages publics, réactifs (une modification admin se voit partout). `reload` conservé pour compatibilité. */
 export function useRestaurant(): { settings: PublicSettings; reload: () => void } {
-  const { data } = usePublicSettings();
-  return useMemo(() => ({ settings: data!, reload: () => {} }), [data]);
+  const { data, refresh } = usePublicSettings();
+  // La racine attend un premier chargement réussi avant de monter les écrans.
+  return useMemo(() => ({ settings: data!, reload: refresh }), [data, refresh]);
 }
 
 // ── Panier discret ────────────────────────────────────────

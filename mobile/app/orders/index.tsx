@@ -9,7 +9,7 @@ import { useMyOrders } from '@/lib/data';
 import { date, money, orderNo, time } from '@/lib/format';
 import { useAuth, useRestaurant } from '@/lib/session';
 import type { Order, OrderStatus } from '@/lib/types';
-import { Button, Card, Chips, Empty, ErrorView, Header, Row, Screen, Section, StatusPill, T } from '@/ui';
+import { Button, Card, Chips, Empty, ErrorView, Header, Loading, Row, Screen, Section, StatusPill, T } from '@/ui';
 import { color, space } from '@/theme';
 
 type Filter = 'all' | 'active' | 'ready' | 'served' | 'cancelled';
@@ -78,7 +78,8 @@ export default function MyOrdersScreen() {
   });
 
   let content: React.ReactNode;
-  if (q.error && !q.data) content = <ErrorView message={q.error} />;
+  if (q.loading && !q.data) content = <Loading />;
+  else if (q.error && !q.data) content = <ErrorView message={q.error} onRetry={q.refresh} />;
   else if (orders.length === 0) {
     content = (
       <Empty

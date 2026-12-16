@@ -82,7 +82,7 @@ export default function StaffLogin() {
         <TextLink title="Menu client" icon="arrow-right" color={color.inkSoft} onPress={() => router.replace('/')} />
       </View>
 
-      <Section title="Comptes de démo" style={{ marginTop: space.xxl }}>
+      {DEMO_ACCOUNTS.length > 0 ? <Section title="Comptes de démo" style={{ marginTop: space.xxl }}>
         <T variant="caption" style={{ marginBottom: space.sm }}>Touchez un compte pour vous connecter directement.</T>
         {DEMO_ACCOUNTS.filter((a) => a.role !== 'client').map((a) => (
           <Pressable
@@ -101,7 +101,7 @@ export default function StaffLogin() {
             <Feather name="log-in" size={16} color={color.muted} />
           </Pressable>
         ))}
-      </Section>
+      </Section> : null}
 
       <ForgotSheet visible={forgotOpen} onClose={() => setForgotOpen(false)} initial={identifier} />
     </Screen>

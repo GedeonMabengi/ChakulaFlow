@@ -12,7 +12,7 @@ import { money, orderNo, statusLabel } from '@/lib/format';
 import { homeFor, useAuth, useCart, useRestaurant } from '@/lib/session';
 import type { MenuItem } from '@/lib/types';
 import {
-  alertError, Button, Card, Chips, Empty, ErrorView, Field, IconButton, Row, Screen, Sheet, T, TextLink, tap, useToast,
+  alertError, Button, Card, Chips, Empty, ErrorView, Field, IconButton, Loading, Row, Screen, Sheet, T, TextLink, tap, useToast,
 } from '@/ui';
 import { color, radius, shadow, space } from '@/theme';
 
@@ -86,8 +86,10 @@ export default function MenuScreen() {
   const toggleFavorite = (item: MenuItem) => { api.toggleFavorite(item.id).catch(alertError); };
 
   let content: React.ReactNode;
-  if (q.error && !data) {
-    content = <ErrorView message={q.error} />;
+  if (q.loading && !data) {
+    content = <Loading />;
+  } else if (q.error && !data) {
+    content = <ErrorView message={q.error} onRetry={q.refresh} />;
   } else if (!data || data.items.length === 0) {
     content = <Empty icon="book-open" title="Le menu arrive bientôt" message="Revenez dans quelques instants." />;
   } else if (groups.length === 0) {
